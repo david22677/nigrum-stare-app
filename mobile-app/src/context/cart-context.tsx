@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type CartItem = { id: string; name: string; price: number; size: string; quantity: number };
 type CartValue = {
@@ -10,9 +11,30 @@ type CartValue = {
  total: number;
 };
 const CartContext = createContext<CartValue | null>(null);
+const STORAGE_KEY = '@nigrum_stare_cart';
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
  const [items, setItems] = useState<CartItem[]>([]);
+ const [hydrated, setHydrated] = useState(false);
+
+ useEffect(() => {
+  let active = true;
+  AsyncStorage.getItem(STORAGE_KEY)
+   .then(saved => {
+    if (!active || !saved) return;
+    const parsed: unknown = JSON.parse(saved);
+    if (Array.isArray(parsed)) setItems(parsed as CartItem[]);
+   })
+   .catch(() => {})
+   .finally(() => { if (active) setHydrated(true); });
+  return () => { active = false; };
+ }, []);
+
+ useEffect(() => {
+  if (!hydrated) return;
+  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(items)).catch(() => {});
+ }, [items, hydrated]);
+
  const value = useMemo(() => ({
   items,
   addItem: (item: Omit<CartItem, 'quantity'>) => setItems(old => {
