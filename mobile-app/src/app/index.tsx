@@ -4,38 +4,38 @@ import { useRouter } from 'expo-router';
 export default function HomeScreen() {
   const router = useRouter();
   return (
-    <View style={styles.container}>
+    <View style={s.page}>
       <StatusBar barStyle="light-content" />
-      <View>
-        <Text style={styles.brand}>NIGRUM STARE</Text>
-        <Text style={styles.tagline}>WEAR YOUR EDGE</Text>
+      <View style={s.top}><Text style={s.home}>HOME</Text><TouchableOpacity style={s.profile} onPress={() => router.push('/profile')}><Text style={s.profileIcon}>○</Text></TouchableOpacity></View>
+      <View style={s.hero}>
+        <View style={s.vertical}><Text style={s.verticalBrand}>NIGRUM</Text></View>
+        <View style={s.model}>
+          <Text style={s.modelMark}>N.</Text>
+          <Text style={s.modelCaption}>YOUR EDGE. YOUR IDENTITY.</Text>
+        </View>
+        <View style={s.copy}><Text style={s.subBrand}>S T A R E   F A S H I O N</Text><Text style={s.description}>The brand believes in simplicity, natural colours and details that speak without shouting.</Text></View>
       </View>
-      <View style={styles.hero}>
-        <Text style={styles.welcome}>WELCOME TO</Text>
-        <Text style={styles.title}>NIGRUM{"\n"}STARE.</Text>
-        <Text style={styles.description}>Luxury streetwear forged from thread to edge. Clothing shaped by precision, individuality and edge.</Text>
-        <TouchableOpacity style={styles.button} activeOpacity={0.85} onPress={() => router.push('/store')}>
-          <Text style={styles.buttonText}>EXPLORE COLLECTION  ↗</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.bottom}>
-        <Text style={styles.footer}>BUILT FOR THE BOLD.</Text>
-        <Text style={styles.edition}>INDEPENDENT STREETWEAR · EST. NIGRUM STARE</Text>
-      </View>
+      <TouchableOpacity style={s.shopButton} onPress={() => router.push('/store')}><Text style={s.shopText}>DISCOVER THE COLLECTION  ↗</Text></TouchableOpacity>
+      <Text style={s.footer}>NIGRUM STARE  ·  WEAR YOUR EDGE</Text>
     </View>
   );
 }
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#080808', paddingHorizontal: 25, paddingTop: 75, paddingBottom: 28, justifyContent: 'space-between' },
-  brand: { color: '#FFFFFF', fontSize: 22, fontWeight: '900', letterSpacing: 4, textAlign: 'center' },
-  tagline: { color: '#999999', fontSize: 9, letterSpacing: 5, textAlign: 'center', marginTop: 9 },
-  hero: { alignItems: 'flex-start' },
-  welcome: { color: '#888888', fontSize: 12, letterSpacing: 5, marginBottom: 15 },
-  title: { color: '#FFFFFF', fontSize: 57, fontWeight: '900', lineHeight: 63, letterSpacing: -2 },
-  description: { color: '#A0A0A0', fontSize: 14, lineHeight: 23, marginTop: 22, maxWidth: 290 },
-  button: { backgroundColor: '#FFFFFF', paddingVertical: 17, paddingHorizontal: 24, marginTop: 30 },
-  buttonText: { color: '#080808', fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
-  bottom: { alignItems: 'center', gap: 10 },
-  footer: { color: '#777777', fontSize: 9, letterSpacing: 4, textAlign: 'center' },
-  edition: { color: '#555555', fontSize: 7, letterSpacing: 1.5, textAlign: 'center' },
+const s = StyleSheet.create({
+ page:{flex:1,backgroundColor:'#00251C',paddingHorizontal:26,paddingTop:62,paddingBottom:112,justifyContent:'space-between'},
+ top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+ home:{color:'#fff',fontSize:34,fontWeight:'900',letterSpacing:-1},
+ profile:{width:58,height:58,borderRadius:30,backgroundColor:'#47796C',alignItems:'center',justifyContent:'center'},
+ profileIcon:{color:'#00251C',fontSize:38,lineHeight:42},
+ hero:{flex:1,flexDirection:'row',alignItems:'center',marginTop:18,marginBottom:12},
+ vertical:{width:105,height:'86%',backgroundColor:'#064638',borderRadius:38,alignItems:'center',justifyContent:'center',marginRight:-8,zIndex:1},
+ verticalBrand:{color:'#fff',fontSize:39,fontWeight:'900',letterSpacing:-2,transform:[{rotate:'-90deg'}],width:310,textAlign:'center'},
+ model:{flex:1,height:'88%',backgroundColor:'#173A32',borderTopLeftRadius:150,borderBottomLeftRadius:34,borderTopRightRadius:28,borderBottomRightRadius:28,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ modelMark:{color:'#dce5df',fontSize:100,fontWeight:'900',opacity:0.8},
+ modelCaption:{color:'#b7c8bf',fontSize:8,letterSpacing:2,position:'absolute',bottom:20},
+ copy:{position:'absolute',bottom:18,left:112,right:4},
+ subBrand:{color:'#d8e2dc',fontSize:8,letterSpacing:2,marginBottom:8},
+ description:{color:'#e1e9e4',fontSize:11,lineHeight:17,fontStyle:'italic'},
+ shopButton:{backgroundColor:'#07513F',borderRadius:28,padding:18,alignItems:'center',marginBottom:14},
+ shopText:{color:'#fff',fontSize:10,fontWeight:'900',letterSpacing:1.5},
+ footer:{color:'#8ca79c',fontSize:8,letterSpacing:2,textAlign:'center'}
 });
