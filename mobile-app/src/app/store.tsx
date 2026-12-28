@@ -1,58 +1,7 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-
-const products = [
-  { name: 'SIGNATURE T-SHIRT', price: '$140', type: 'T-SHIRTS' },
-  { name: 'CLASSIC HOODIE', price: '$220', type: 'HOODIES' },
-  { name: 'SWEATSHIRT & SHORTS SET', price: '$195', type: 'SETS' },
-  { name: 'PRO HEAVYWEIGHT HOODIE', price: '$235', type: 'HOODIES' },
-  { name: 'ITALIAN PANTS', price: 'COMING SOON', type: 'BOTTOMS' },
-  { name: 'CLASSIC KAFTAN', price: 'COMING SOON', type: 'CLOTHING' },
-];
-
-export default function StoreScreen() {
-  return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.brand}>NIGRUM STARE</Text>
-      <Text style={styles.tagline}>WEAR YOUR EDGE</Text>
-      <View style={styles.headingBlock}>
-        <Text style={styles.eyebrow}>THE COLLECTION</Text>
-        <Text style={styles.heading}>SHOP ALL.</Text>
-        <Text style={styles.copy}>Considered pieces. Distinct presence. Made to stand apart.</Text>
-      </View>
-      <View style={styles.grid}>
-        {products.map((product) => (
-          <View key={product.name} style={styles.card}>
-            <View style={styles.imagePlaceholder}>
-              <Text style={styles.placeholderMark}>NS</Text>
-              <Text style={styles.placeholderText}>NIGRUM STARE</Text>
-            </View>
-            <Text style={styles.type}>{product.type}</Text>
-            <Text style={styles.productName}>{product.name}</Text>
-            <Text style={styles.price}>{product.price}</Text>
-          </View>
-        ))}
-      </View>
-      <Text style={styles.note}>MORE PIECES. MORE EDGE. COMING SOON.</Text>
-    </ScrollView>
-  );
-}
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#080808' },
-  content: { paddingHorizontal: 20, paddingTop: 65, paddingBottom: 40 },
-  brand: { color: '#FFFFFF', fontSize: 20, fontWeight: '900', letterSpacing: 4, textAlign: 'center' },
-  tagline: { color: '#888888', fontSize: 9, letterSpacing: 4, textAlign: 'center', marginTop: 8 },
-  headingBlock: { marginTop: 55, marginBottom: 25 },
-  eyebrow: { color: '#888888', fontSize: 10, letterSpacing: 3, marginBottom: 10 },
-  heading: { color: '#FFFFFF', fontSize: 38, fontWeight: '900', letterSpacing: -1 },
-  copy: { color: '#999999', fontSize: 13, lineHeight: 21, marginTop: 10 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  card: { width: '48%', marginBottom: 25 },
-  imagePlaceholder: { height: 190, backgroundColor: '#171717', borderWidth: 1, borderColor: '#292929', alignItems: 'center', justifyContent: 'center' },
-  placeholderMark: { color: '#F4F4F4', fontSize: 43, fontWeight: '900', letterSpacing: -3 },
-  placeholderText: { color: '#777777', fontSize: 7, letterSpacing: 2, marginTop: 5 },
-  type: { color: '#777777', fontSize: 8, letterSpacing: 2, marginTop: 11 },
-  productName: { color: '#FFFFFF', fontSize: 11, fontWeight: '700', letterSpacing: 1, marginTop: 5 },
-  price: { color: '#BBBBBB', fontSize: 11, marginTop: 7 },
-  note: { color: '#777777', textAlign: 'center', fontSize: 9, letterSpacing: 2, marginTop: 10 },
-});
+import { useState } from 'react';
+import { Alert,ScrollView,StyleSheet,Text,TouchableOpacity,View } from 'react-native';
+import { useCart } from '@/context/cart-context';
+const products=[{id:'ns01',name:'SIGNATURE T-SHIRT',price:140,type:'T-SHIRT'},{id:'ns02',name:'CLASSIC HOODIE',price:220,type:'HOODIE'},{id:'ns03',name:'SWEATSHIRT & SHORTS SET',price:195,type:'SET'},{id:'ns04',name:'HEAVYWEIGHT HOODIE',price:235,type:'HOODIE'},{id:'ns05',name:'ITALIAN PANTS',price:160,type:'PANTS'},{id:'ns06',name:'ESSENTIAL SHIRT',price:125,type:'SHIRT'},{id:'ns07',name:'MODERN KAFTAN',price:180,type:'KAFTAN'},{id:'ns08',name:'TRUCKER CAP',price:70,type:'ACCESSORY'}];
+const sizes=['S','M','L','XL'];
+export default function StoreScreen(){const [selected,setSelected]=useState<Record<string,string>>({});const {addItem}=useCart();return <ScrollView style={s.page} contentContainerStyle={s.content}><Text style={s.eyebrow}>THE COLLECTION / 2026</Text><Text style={s.heading}>THE STORE.</Text><Text style={s.sub}>Essential pieces. Distinct presence.</Text><View style={s.grid}>{products.map((p,i)=><View key={p.id} style={s.card}><View style={s.visual}><Text style={s.num}>NS — 0{i+1}</Text><Text style={s.mark}>N.</Text><Text style={s.type}>{p.type}</Text></View><Text style={s.name}>{p.name}</Text><Text style={s.price}>$ {p.price.toFixed(2)}</Text>{p.type!=='ACCESSORY'?<View style={s.sizes}>{sizes.map(z=><TouchableOpacity key={z} onPress={()=>setSelected(v=>({...v,[p.id]:z}))} style={[s.size,(selected[p.id]||'M')===z&&s.active]}><Text style={{color:(selected[p.id]||'M')===z?'#080808':'#aaa',fontSize:9}}>{z}</Text></TouchableOpacity>)}</View>:<Text style={s.one}>ONE SIZE</Text>}<TouchableOpacity style={s.add} onPress={()=>{const size=selected[p.id]||'M';addItem({id:p.id,name:p.name,price:p.price,size});Alert.alert('ADDED TO BAG',p.name+' · Size '+size)}}><Text style={s.addText}>ADD TO BAG +</Text></TouchableOpacity></View>)}</View></ScrollView>}
+const s=StyleSheet.create({page:{flex:1,backgroundColor:'#080808'},content:{padding:22,paddingTop:62,paddingBottom:40},eyebrow:{color:'#777',fontSize:9,letterSpacing:3},heading:{color:'#fff',fontSize:38,fontWeight:'900',marginTop:12},sub:{color:'#999',fontSize:13,marginTop:8,marginBottom:25},grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:16},card:{width:'47%',marginBottom:12},visual:{height:175,backgroundColor:'#171717',alignItems:'center',justifyContent:'center',marginBottom:12},num:{position:'absolute',top:12,left:10,color:'#777',fontSize:8},mark:{color:'#eee',fontSize:55,fontWeight:'900'},type:{position:'absolute',bottom:12,color:'#777',fontSize:8,letterSpacing:3},name:{color:'#fff',fontSize:10,fontWeight:'800',letterSpacing:1,minHeight:27},price:{color:'#aaa',fontSize:12,marginTop:4,marginBottom:10},sizes:{flexDirection:'row',gap:5,marginBottom:10},size:{borderWidth:1,borderColor:'#444',width:29,height:27,alignItems:'center',justifyContent:'center'},active:{backgroundColor:'#fff',borderColor:'#fff'},one:{color:'#aaa',fontSize:9,marginBottom:10,height:27,textAlignVertical:'center'},add:{backgroundColor:'#fff',paddingVertical:12,alignItems:'center'},addText:{color:'#080808',fontSize:9,fontWeight:'900',letterSpacing:1}});
