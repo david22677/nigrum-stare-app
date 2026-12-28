@@ -1,0 +1,1 @@
+# nigrum-stare-app
