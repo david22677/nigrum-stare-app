@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCart } from '@/context/cart-context';
+import { useWishlist } from '@/context/wishlist-context';
 
 const products = [
  {id:'ns01',name:'SIGNATURE T-SHIRT',price:140,type:'T-SHIRT',description:'A considered everyday essential, built around a clean silhouette and a confident finish.'},
@@ -20,11 +21,12 @@ export default function ProductDetailScreen(){
  const product=products.find(p=>p.id===id);
  const [size,setSize]=useState('M');
  const {addItem}=useCart();
+ const {toggleFavourite,isFavourite}=useWishlist();
  if(!product)return <View style={s.page}><Text style={s.name}>PRODUCT NOT FOUND</Text><TouchableOpacity onPress={()=>router.back()}><Text style={s.back}>GO BACK</Text></TouchableOpacity></View>;
  const oneSize=product.type==='ACCESSORY';
  return <ScrollView style={s.page} contentContainerStyle={s.content}>
   <TouchableOpacity onPress={()=>router.back()}><Text style={s.back}>←  BACK TO STORE</Text></TouchableOpacity>
-  <View style={s.visual}><Text style={s.code}>NIGRUM STARE / {product.id.toUpperCase()}</Text><Text style={s.mark}>N.</Text><Text style={s.type}>{product.type}</Text></View>
+  <View style={s.visual}><Text style={s.code}>NIGRUM STARE / {product.id.toUpperCase()}</Text><Text style={s.mark}>N.</Text><Text style={s.type}>{product.type}</Text><TouchableOpacity style={s.heart} onPress={()=>toggleFavourite(product)}><Text style={s.heartText}>{isFavourite(product.id)?'♥  SAVED':'♡  SAVE PIECE'}</Text></TouchableOpacity></View>
   <Text style={s.eyebrow}>THE COLLECTION / 2026</Text>
   <Text style={s.name}>{product.name}</Text>
   <Text style={s.price}>$ {product.price.toFixed(2)}</Text>
@@ -39,7 +41,7 @@ const s=StyleSheet.create({
  page:{flex:1,backgroundColor:'#080808'},content:{padding:22,paddingTop:62,paddingBottom:50},
  back:{color:'#aaa',fontSize:10,letterSpacing:2,marginBottom:22},
  visual:{height:330,backgroundColor:'#171717',alignItems:'center',justifyContent:'center',marginBottom:28},
- code:{position:'absolute',top:16,left:14,color:'#777',fontSize:8,letterSpacing:2},
+ code:{position:'absolute',top:16,left:14,color:'#777',fontSize:8,letterSpacing:2},heart:{position:'absolute',top:10,right:10,padding:10,backgroundColor:'#080808'},heartText:{color:'#fff',fontSize:9,letterSpacing:1},
  mark:{color:'#eee',fontSize:100,fontWeight:'900'},type:{position:'absolute',bottom:16,color:'#888',fontSize:9,letterSpacing:4},
  eyebrow:{color:'#777',fontSize:9,letterSpacing:3},name:{color:'#fff',fontSize:27,fontWeight:'900',letterSpacing:1,marginTop:10},
  price:{color:'#ddd',fontSize:16,marginTop:10},description:{color:'#999',fontSize:13,lineHeight:22,marginTop:18,marginBottom:28},
