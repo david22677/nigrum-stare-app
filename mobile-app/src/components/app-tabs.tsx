@@ -12,14 +12,14 @@ const symbols: Record<string,{ios:string;android:string;web:string}> = {
  cart:{ios:'bag.fill',android:'shopping_bag',web:'shopping_bag'},
  profile:{ios:'person.crop.circle.fill',android:'account_circle',web:'account_circle'},
 };
-function TabGlass(){const {colors}=useAppearance();return <GlassView glassEffectStyle="regular" colorScheme="dark" style={{flex:1,backgroundColor:colors.glass,borderWidth:1,borderColor:colors.line,borderRadius:28}}/>;}
+function TabGlass(){const {colors}=useAppearance();return <GlassView glassEffectStyle="regular" colorScheme="dark" style={{flex:1,backgroundColor:colors.glass,borderWidth:1,borderColor:colors.line,borderRadius:26}}/>;}
 export default function AppTabs() {
  const {items}=useCart();const {colors}=useAppearance();const cartCount=items.reduce((sum,item)=>sum+item.quantity,0);
  return <Tabs screenOptions={({route})=>({
-  headerShown:false,tabBarActiveTintColor:colors.text,tabBarInactiveTintColor:colors.muted,
-  tabBarStyle:{position:'absolute',left:14,right:14,bottom:14,backgroundColor:'transparent',borderTopWidth:0,height:76,paddingTop:8,paddingBottom:9,elevation:0,borderRadius:28,overflow:'hidden'},
+  headerShown:false,tabBarActiveTintColor:'#FFFFFF',tabBarInactiveTintColor:colors.muted,
+  tabBarStyle:{position:'absolute',left:18,right:18,bottom:22,backgroundColor:'transparent',borderTopWidth:0,height:68,paddingTop:7,paddingBottom:7,elevation:12,borderRadius:26,overflow:'hidden',shadowColor:'#000000',shadowOffset:{width:0,height:6},shadowOpacity:0.22,shadowRadius:14},
   tabBarBackground:()=> <TabGlass/>,tabBarLabelStyle:{fontSize:9,fontWeight:'700',letterSpacing:0.6},
-  tabBarIcon:({color,focused})=><View style={{width:38,height:30,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:focused?colors.elevated:'transparent'}}><SymbolView name={symbols[route.name]} tintColor={color} size={20}/></View>,
+  tabBarIcon:({color,focused})=><View style={{width:36,height:29,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:focused?colors.elevated:'transparent'}}><SymbolView name={symbols[route.name]} tintColor={color} size={19}/></View>,
   sceneStyle:{backgroundColor:colors.background},tabBarHideOnKeyboard:true,
  })}>
   <Tabs.Screen name="index" options={{title:'Home'}}/>
