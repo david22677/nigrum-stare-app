@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import Animated,{FadeIn,FadeOut,ZoomIn} from 'react-native-reanimated';
 
@@ -12,20 +12,18 @@ export function AnimatedSplashOverlay(){
  },[]);
  if(!visible)return null;
  return <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(450)} style={styles.overlay}>
-  <Animated.View entering={ZoomIn.duration(650)} style={styles.markWrap}><Text style={styles.mark}>N.</Text></Animated.View>
-  <Animated.View entering={FadeIn.delay(260).duration(500)}><Text style={styles.brand}>NIGRUM STARE</Text><Text style={styles.tagline}>WEAR YOUR EDGE</Text></Animated.View>
+  <Animated.View entering={ZoomIn.duration(650)} style={styles.logoWrap}><Image source={require('../../assets/brand/nigrum-logo.png')} style={styles.logo} resizeMode="contain"/></Animated.View>
   <View style={styles.bottom}><View style={styles.rule}/><Text style={styles.edition}>INDEPENDENT STREETWEAR  /  2027</Text></View>
  </Animated.View>;
 }
 
-export function AnimatedIcon(){return <View style={styles.icon}><Text style={styles.mark}>N.</Text></View>;}
+export function AnimatedIcon(){return <View style={styles.icon}><Image source={require('../../assets/brand/nigrum-logo.png')} style={styles.iconLogo} resizeMode="contain"/></View>;}
 
 const styles=StyleSheet.create({
  overlay:{...StyleSheet.absoluteFillObject,zIndex:10000,backgroundColor:'#10251C',alignItems:'center',justifyContent:'center'},
- markWrap:{width:112,height:112,borderWidth:1,borderColor:'rgba(255,255,255,0.28)',borderRadius:34,alignItems:'center',justifyContent:'center',marginBottom:25},
- mark:{color:'#FFFFFF',fontSize:64,fontWeight:'900',letterSpacing:-5},
- brand:{color:'#FFFFFF',fontSize:15,fontWeight:'900',letterSpacing:4,textAlign:'center'},
- tagline:{color:'#E0E9E2',fontSize:8,letterSpacing:4,textAlign:'center',marginTop:9},
+ logoWrap:{width:260,height:100,alignItems:'center',justifyContent:'center'},
+ logo:{width:'100%',height:'100%'},
+ iconLogo:{width:58,height:24},
  bottom:{position:'absolute',bottom:48,alignItems:'center'},
  rule:{width:38,height:1,backgroundColor:'rgba(255,255,255,0.5)',marginBottom:12},
  edition:{color:'#D1DDD3',fontSize:7,letterSpacing:2},
