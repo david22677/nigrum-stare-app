@@ -20,7 +20,7 @@ export function AnimatedSplashOverlay(){
 export function AnimatedIcon(){return <View style={styles.icon}><Image source={require('../../assets/brand/nigrum-logo.png')} style={styles.iconLogo} resizeMode="contain"/></View>;}
 
 const styles=StyleSheet.create({
- overlay:{...StyleSheet.absoluteFillObject,zIndex:10000,backgroundColor:'#10291F',alignItems:'center',justifyContent:'center'},
+ overlay:{...StyleSheet.absoluteFill,zIndex:10000,backgroundColor:'#10291F',alignItems:'center',justifyContent:'center'},
  logoWrap:{width:260,height:100,alignItems:'center',justifyContent:'center'},
  logo:{width:'100%',height:'100%'},
  iconLogo:{width:58,height:24},
