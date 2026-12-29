@@ -39,7 +39,7 @@ export function supabaseHeaders() {
 }
 
 export function supabaseUrl(path: string) {
-  return `${env('SUPABASE_URL').replace(/\\/$/, '')}/rest/v1/${path}`;
+  return `${env('SUPABASE_URL').replace(/\/$/, '')}/rest/v1/${path}`;
 }
 
 export function validateCustomer(value: any): Customer | null {
@@ -50,7 +50,7 @@ export function validateCustomer(value: any): Customer | null {
     if (typeof value[key] !== 'string' || !value[key].trim() || value[key].length > 300) return null;
     customer[key] = value[key].trim();
   }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customer.email)) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) return null;
   return customer;
 }
 
