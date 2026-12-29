@@ -1,7 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 export const PRODUCTS: Record<string, { name: string; price: number }> = {
-  ns01: { name: 'SIGNATURE T-SHIRT', price: 272500600 },
+  ns01: { name: 'SIGNATURE T-SHIRT', price: 195600 },
   ns02: { name: 'CLASSIC HOODIE', price: 307400 },
   ns03: { name: 'SWEATSHIRT & SHORTS SET', price: 272500 },
   ns04: { name: 'HEAVYWEIGHT HOODIE', price: 328400 },
@@ -92,8 +92,8 @@ export function calculateOrder(items: any): { items: Array<OrderItem & { name: s
     normalized.push({ id: item.id, size: item.size.toUpperCase(), quantity: item.quantity, name: product.name, unitPrice: product.price });
   }
   const amountKobo = Math.round(total * 100);
-  if (amountCents < 200) return null;
-  return { items: normalized, amountCents };
+  if (amountKobo < 200) return null;
+  return { items: normalized, amountKobo };
 }
 
 export function newReference() {
