@@ -8,7 +8,7 @@ export default function HomeScreen(){
  const router=useRouter();
  const {colors}=useAppearance();
  const {height:windowHeight}=useWindowDimensions();
- const heroImage=require('../../assets/brand/nigrum-home-hero.png');
+ const heroImage=require('../../assets/brand/nigrum-home-hero-new.jpeg');
  return <View style={[s.page,{backgroundColor:colors.background}]}>
   <StatusBar barStyle="light-content"/>
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
