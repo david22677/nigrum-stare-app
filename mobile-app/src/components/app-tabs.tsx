@@ -29,7 +29,7 @@ export default function AppTabs() {
   <Tabs.Screen name="categories" options={{title:'Categories'}}/>
   <Tabs.Screen name="cart" options={{title:'Bag',tabBarBadge:cartCount>0?cartCount:undefined,tabBarBadgeStyle:{backgroundColor:colors.accent,color:colors.text,fontSize:9}}}/>
   <Tabs.Screen name="profile" options={{title:'You'}}/>
-  <Tabs.Screen name="auth" options={{href:null,tabBarStyle:{display:'none'}}}/>
+  <Tabs.Screen name="auth" options={{href:"/auth",tabBarButton:()=>null,tabBarStyle:{display:"none"}}}/>
   <Tabs.Screen name="orders" options={{href:null,tabBarStyle:{display:'none'}}}/>
   <Tabs.Screen name="checkout" options={{href:null,tabBarStyle:{display:"none"}}}/>
   <Tabs.Screen name="payment-result" options={{href:null,tabBarStyle:{display:"none"}}}/>
