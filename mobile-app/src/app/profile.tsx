@@ -9,7 +9,7 @@ export default function ProfileScreen(){
  const {colors,appearance,toggleAppearance}=useAppearance();const router=useRouter();const {items}=useCart();const {favourites}=useWishlist();const {user,loading,signOut}=useAuth();
  const bagCount=items.reduce((n,x)=>n+x.quantity,0);
  const rows=[
-  {label:'Account information',detail:loading?'Checking account…':user?user.email:'Sign in or create an account',action:()=>router.push('/auth')},
+  {label:'Account information',detail:loading?'Checking account…':user?user.email:'Sign in or create an account',action:()=>user?Alert.alert('Account information',user.email):router.push('/auth')},
   {label:'Saved pieces',detail:favourites.length+' saved',action:()=>router.push('/wishlist')},
   {label:'Shopping bag',detail:bagCount+' items',action:()=>router.push('/cart')},
   {label:'Orders',detail:'Order history and delivery updates',action:()=>router.push('/orders')},
