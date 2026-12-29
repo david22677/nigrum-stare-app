@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { GlassView } from 'expo-glass-effect';
 import { useAppearance } from '@/context/appearance-context';
 
