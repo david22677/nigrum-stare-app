@@ -1,49 +1,48 @@
 import { Image, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { products } from '@/data/products';
 import { useAppearance } from '@/context/appearance-context';
-import { GlassSurface } from '@/components/glass-surface';
 
 export default function HomeScreen(){
  const router=useRouter();
- const {colors,appearance,toggleAppearance}=useAppearance();
+ const {colors}=useAppearance();
  const hero=products[3];
  return <View style={[s.page,{backgroundColor:colors.background}]}>
   <StatusBar barStyle="light-content"/>
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
-   <Animated.View entering={FadeInDown.duration(650)} style={s.top}>
-    <Image source={require('../../assets/brand/nigrum-logo.png')} style={s.brandLogo} resizeMode="contain"/>
-    <TouchableOpacity onPress={toggleAppearance} activeOpacity={0.8}><GlassSurface interactive style={s.themePill}><View style={s.switchRow}><View style={[s.switchDot,{backgroundColor:colors.accent}]}/><Text style={[s.switchText,{color:colors.text}]}>{appearance==='mono'?'OBSIDIAN':'FOREST'}</Text><Text style={[s.switchArrow,{color:colors.muted}]}>↗</Text></View></GlassSurface></TouchableOpacity>
+   <Animated.View entering={FadeIn.duration(500)} style={s.top}>
+    <Image source={require('../../assets/brand/nigrum-logo.png')} style={s.logo} resizeMode="contain"/>
+    <Text style={[s.edition,{color:colors.muted}]}>EST. MMXXIV</Text>
    </Animated.View>
-   <Animated.View entering={FadeInDown.delay(100).duration(750)} style={s.hero}>
+   <Animated.View entering={FadeInDown.duration(650)} style={s.hero}>
     <Image source={hero.image} style={s.heroImage} resizeMode="cover"/>
-    <View style={s.heroShade}/>
-    <View style={s.heroTop}><Text style={s.heroKicker}>COLLECTION 01 / 2027</Text><Text style={s.heroIndex}>NS—004</Text></View>
-    <View style={s.heroBottom}><Text style={s.heroOverline}>BUILT FOR PRESENCE</Text><Text style={s.heroTitle}>OWN YOUR{ '\n' }SILHOUETTE.</Text><Text style={s.heroCopy}>Luxury streetwear. Considered form. Unmistakable identity.</Text>
-     <TouchableOpacity style={[s.heroButton,{backgroundColor:colors.accent}]} onPress={()=>router.push('/store')}><Text style={[s.heroButtonText,{color:colors.accentText}]}>DISCOVER THE COLLECTION  ↗</Text></TouchableOpacity>
+    <View style={s.heroFoot}>
+     <Text style={s.heroKicker}>THE NEW COLLECTION</Text>
+     <Text style={s.heroTitle}>Form. Function. Identity.</Text>
+     <TouchableOpacity onPress={()=>router.push('/store')} style={s.heroLink}><Text style={s.heroLinkText}>Explore the collection  ↗</Text></TouchableOpacity>
     </View>
-    <GlassSurface style={s.heroGlass}><Text style={s.glassLabel}>NIGRUM STARE</Text><Text style={s.glassSub}>DESIGN WITHOUT COMPROMISE</Text></GlassSurface>
    </Animated.View>
-   <Animated.View entering={FadeInDown.delay(180).duration(650)} style={s.sectionHead}>
-    <View><Text style={[s.kicker,{color:colors.muted}]}>CURATED FOR YOU</Text><Text style={[s.sectionTitle,{color:colors.text}]}>THE EDIT.</Text></View>
-    <TouchableOpacity onPress={()=>router.push('/store')}><Text style={[s.seeAll,{color:colors.text}]}>VIEW ALL  ↗</Text></TouchableOpacity>
-   </Animated.View>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.products}>
-    {products.slice(0,4).map((item,i)=><TouchableOpacity key={item.id} activeOpacity={0.88} style={s.product} onPress={()=>router.push({pathname:'/product/[id]',params:{id:item.id}})}>
-      <Image source={item.image} style={s.productImage} resizeMode="cover"/>
-      <View style={[s.productMeta,{backgroundColor:colors.surface}]}><Text numberOfLines={1} style={[s.productName,{color:colors.text}]}>{item.name}</Text><Text style={[s.productPrice,{color:colors.muted}]}>$ {item.price.toFixed(2)}</Text></View>
-     </TouchableOpacity>)}
-   </ScrollView>
-   <Animated.View entering={FadeInDown.delay(260).duration(650)} style={[s.manifesto,{borderColor:colors.line}]}>
-    <Text style={[s.kicker,{color:colors.muted}]}>OUR POINT OF VIEW</Text><Text style={[s.manifestoTitle,{color:colors.text}]}>LESS, BUT{ '\n'}NEVER ORDINARY.</Text><Text style={[s.manifestoCopy,{color:colors.muted}]}>Every piece is an expression of restraint, confidence and individuality. Designed to move with you. Made to be remembered.</Text>
-   </Animated.View>
+   <View style={s.sectionHead}>
+    <View><Text style={[s.kicker,{color:colors.muted}]}>A STUDY IN SIMPLICITY</Text><Text style={[s.sectionTitle,{color:colors.text}]}>Selected pieces</Text></View>
+    <TouchableOpacity onPress={()=>router.push('/store')}><Text style={[s.viewAll,{color:colors.muted}]}>View all ↗</Text></TouchableOpacity>
+   </View>
+   <View style={s.grid}>{products.slice(0,4).map((item,i)=><TouchableOpacity key={item.id} activeOpacity={0.9} style={s.product} onPress={()=>router.push({pathname:'/product/[id]',params:{id:item.id}})}>
+    <Image source={item.image} style={s.productImage} resizeMode="cover"/>
+    <Text numberOfLines={1} style={[s.productName,{color:colors.text}]}>{item.name}</Text>
+    <Text style={[s.price,{color:colors.muted}]}>$ {item.price.toFixed(2)}</Text>
+   </TouchableOpacity>)}</View>
+   <View style={[s.note,{borderTopColor:colors.line}]}>
+    <Text style={[s.kicker,{color:colors.muted}]}>THE NIGRUM STARE APPROACH</Text>
+    <Text style={[s.noteTitle,{color:colors.text}]}>Considered in every detail.</Text>
+    <Text style={[s.noteCopy,{color:colors.muted}]}>A quieter expression of streetwear. Thoughtful silhouettes, purposeful design and pieces made to become your own.</Text>
+   </View>
    <Text style={[s.footer,{color:colors.muted}]}>NIGRUM STARE  ·  WEAR YOUR EDGE</Text>
   </ScrollView>
  </View>;
 }
 const s=StyleSheet.create({
- page:{flex:1},content:{paddingTop:62,paddingBottom:112},top:{paddingHorizontal:22,flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:22},brandLogo:{width:178,height:60},themePill:{borderRadius:30,paddingHorizontal:13,paddingVertical:10},switchRow:{flexDirection:'row',alignItems:'center',gap:7},switchDot:{width:7,height:7,borderRadius:5},switchText:{fontSize:8,fontWeight:'800',letterSpacing:1},switchArrow:{fontSize:12},
- hero:{height:560,marginHorizontal:14,borderRadius:28,overflow:'hidden',backgroundColor:'#202020',justifyContent:'space-between'},heroImage:{...StyleSheet.absoluteFillObject,width:'100%',height:'100%'},heroShade:{...StyleSheet.absoluteFillObject,backgroundColor:'rgba(0,0,0,0.28)'},heroTop:{flexDirection:'row',justifyContent:'space-between',padding:20},heroKicker:{color:'#fff',fontSize:8,letterSpacing:2},heroIndex:{color:'#fff',fontSize:8,letterSpacing:2},heroBottom:{padding:22,paddingBottom:26},heroOverline:{color:'#ddd',fontSize:9,letterSpacing:3,marginBottom:12},heroTitle:{color:'#fff',fontSize:43,fontWeight:'900',lineHeight:45,letterSpacing:-1.5},heroCopy:{color:'#eee',fontSize:12,lineHeight:19,marginTop:12,maxWidth:260},heroButton:{alignSelf:'flex-start',paddingHorizontal:18,paddingVertical:15,borderRadius:4,marginTop:20},heroButtonText:{fontSize:9,fontWeight:'900',letterSpacing:1},heroGlass:{position:'absolute',top:65,right:14,padding:12,borderRadius:14},glassLabel:{color:'#fff',fontSize:8,fontWeight:'900',letterSpacing:2},glassSub:{color:'#ddd',fontSize:6,letterSpacing:1,marginTop:5},
- sectionHead:{paddingHorizontal:22,marginTop:38,marginBottom:16,flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between'},kicker:{fontSize:8,letterSpacing:3},sectionTitle:{fontSize:27,fontWeight:'900',letterSpacing:1,marginTop:6},seeAll:{fontSize:9,fontWeight:'800',letterSpacing:1,marginBottom:4},products:{paddingHorizontal:14,gap:12},product:{width:190,borderRadius:17,overflow:'hidden'},productImage:{width:'100%',height:230,backgroundColor:'#222'},productMeta:{padding:12},productName:{fontSize:9,fontWeight:'900',letterSpacing:0.7},productPrice:{fontSize:10,marginTop:6},manifesto:{marginHorizontal:22,marginTop:42,borderTopWidth:1,borderBottomWidth:1,paddingVertical:26},manifestoTitle:{fontSize:32,fontWeight:'900',lineHeight:34,letterSpacing:-1,marginTop:12},manifestoCopy:{fontSize:12,lineHeight:21,marginTop:13,maxWidth:310},footer:{fontSize:8,letterSpacing:2,textAlign:'center',marginTop:35}
+ page:{flex:1},content:{paddingTop:58,paddingBottom:110},top:{paddingHorizontal:22,flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:24},logo:{width:160,height:54},edition:{fontSize:8,letterSpacing:1.5},
+ hero:{height:490,marginHorizontal:14,backgroundColor:'#0B2018',justifyContent:'flex-end'},heroImage:{...StyleSheet.absoluteFillObject,width:'100%',height:'100%'},heroFoot:{padding:22,paddingTop:100,backgroundColor:'rgba(11,32,24,0.48)'},heroKicker:{color:'#F1F0E9',fontSize:8,letterSpacing:2},heroTitle:{color:'#F1F0E9',fontSize:25,fontWeight:'500',marginTop:10},heroLink:{alignSelf:'flex-start',paddingBottom:5,borderBottomWidth:1,borderBottomColor:'rgba(241,240,233,0.7)',marginTop:17},heroLinkText:{color:'#F1F0E9',fontSize:11},
+ sectionHead:{paddingHorizontal:22,marginTop:38,marginBottom:17,flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between'},kicker:{fontSize:8,letterSpacing:1.7},sectionTitle:{fontSize:21,fontWeight:'500',marginTop:7},viewAll:{fontSize:10},grid:{paddingHorizontal:14,flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:23},product:{width:'48%'},productImage:{width:'100%',aspectRatio:0.78,backgroundColor:'#0B2018'},productName:{fontSize:10,fontWeight:'500',marginTop:10,letterSpacing:0.2},price:{fontSize:10,marginTop:5},note:{marginTop:42,marginHorizontal:22,paddingTop:25,borderTopWidth:1},noteTitle:{fontSize:21,fontWeight:'500',marginTop:10},noteCopy:{fontSize:12,lineHeight:20,marginTop:9,maxWidth:310},footer:{fontSize:8,letterSpacing:1.6,textAlign:'center',marginTop:38}
 });
