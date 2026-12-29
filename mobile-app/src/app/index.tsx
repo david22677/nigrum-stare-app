@@ -14,7 +14,7 @@ export default function HomeScreen(){
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
    <Animated.View entering={FadeInDown.duration(650)} style={s.top}>
     <View><Text style={[s.brand,{color:colors.text}]}>NIGRUM STARE</Text><Text style={[s.tag,{color:colors.muted}]}>WEAR YOUR EDGE</Text></View>
-    <TouchableOpacity onPress={toggleAppearance} activeOpacity={0.8}><GlassSurface interactive style={s.themePill}><View style={s.switchRow}><View style={[s.switchDot,{backgroundColor:colors.accent}]}/><Text style={[s.switchText,{color:colors.text}]}>{appearance==='mono'?'OBSIDIAN':'FIELD'}</Text><Text style={[s.switchArrow,{color:colors.muted}]}>↗</Text></View></GlassSurface></TouchableOpacity>
+    <TouchableOpacity onPress={toggleAppearance} activeOpacity={0.8}><GlassSurface interactive style={s.themePill}><View style={s.switchRow}><View style={[s.switchDot,{backgroundColor:colors.accent}]}/><Text style={[s.switchText,{color:colors.text}]}>{appearance==='mono'?'OBSIDIAN':'FOREST'}</Text><Text style={[s.switchArrow,{color:colors.muted}]}>↗</Text></View></GlassSurface></TouchableOpacity>
    </Animated.View>
    <Animated.View entering={FadeInDown.delay(100).duration(750)} style={s.hero}>
     <Image source={hero.image} style={s.heroImage} resizeMode="cover"/>
