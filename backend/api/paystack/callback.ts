@@ -6,6 +6,5 @@ export default function handler(req: any, res: any) {
   if (!/^NS-[A-Za-z0-9-]{10,100}$/.test(reference)) {
     return res.status(400).send('Invalid payment reference. You can return to NIGRUM STARE.');
   }
-  const appScheme = process.env.APP_RETURN_SCHEME || 'mobileapp';
-  return res.redirect(302, `${appScheme}://payment/callback?reference=${encodeURIComponent(reference)}`);
+  return res.redirect(302, `https://nigrum-stare-store.vercel.app/payment-result?reference=${encodeURIComponent(reference)}`);
 }
