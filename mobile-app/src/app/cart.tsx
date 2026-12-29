@@ -4,6 +4,8 @@ import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
 import { products } from '@/data/products';
 
+const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
+
 export default function CartScreen(){
  const {items,total,removeItem,changeQuantity,clearCart}=useCart();const router=useRouter();const {colors}=useAppearance();
  return <View style={[s.page,{backgroundColor:colors.background}]}>
@@ -12,11 +14,11 @@ export default function CartScreen(){
    {items.length===0?<View style={s.empty}><Text style={[s.emptyTitle,{color:colors.text}]}>Your bag is empty.</Text><Text style={[s.muted,{color:colors.muted}]}>Discover pieces from the collection.</Text><TouchableOpacity onPress={()=>router.push('/store')} style={[s.shop,{borderBottomColor:colors.text}]}><Text style={[s.shopText,{color:colors.text}]}>Explore the collection  ↗</Text></TouchableOpacity></View>:<>
     <View>{items.map(item=>{const product=products.find(p=>p.id===item.id);return <View key={item.id+item.size} style={[s.item,{borderBottomColor:colors.line}]}>
       <TouchableOpacity onPress={()=>router.push({pathname:'/product/[id]',params:{id:item.id}})}><Image source={product?.image} style={s.thumb} resizeMode="cover"/></TouchableOpacity>
-      <View style={s.details}><Text style={[s.itemName,{color:colors.text}]}>{item.name}</Text><Text style={[s.muted,{color:colors.muted}]}>Size {item.size}</Text><Text style={[s.price,{color:colors.text}]}>$ {(item.price*item.quantity).toFixed(2)}</Text>
+      <View style={s.details}><Text style={[s.itemName,{color:colors.text}]}>{item.name}</Text><Text style={[s.muted,{color:colors.muted}]}>Size {item.size}</Text><Text style={[s.price,{color:colors.text}]}>{formatNaira(item.price*item.quantity)}</Text>
        <View style={s.controls}><TouchableOpacity onPress={()=>changeQuantity(item.id,item.size,-1)}><Text style={[s.qtyAction,{color:colors.text}]}>−</Text></TouchableOpacity><Text style={[s.qty,{color:colors.text}]}>{item.quantity}</Text><TouchableOpacity onPress={()=>changeQuantity(item.id,item.size,1)}><Text style={[s.qtyAction,{color:colors.text}]}>+</Text></TouchableOpacity><TouchableOpacity onPress={()=>removeItem(item.id,item.size)}><Text style={[s.remove,{color:colors.muted}]}>Remove</Text></TouchableOpacity></View>
       </View>
      </View>})}</View>
-    <View style={[s.summary,{borderTopColor:colors.line}]}><View style={s.summaryRow}><Text style={[s.totalLabel,{color:colors.muted}]}>Subtotal</Text><Text style={[s.total,{color:colors.text}]}>$ {total.toFixed(2)}</Text></View><Text style={[s.muted,{color:colors.muted}]}>Shipping and taxes calculated at checkout.</Text><TouchableOpacity onPress={()=>router.push('/checkout')} style={[s.checkout,{backgroundColor:colors.accent}]}><Text style={[s.checkoutText,{color:colors.text}]}>Continue to checkout  ↗</Text></TouchableOpacity><TouchableOpacity onPress={clearCart} style={s.clear}><Text style={[s.remove,{color:colors.muted}]}>Clear bag</Text></TouchableOpacity></View>
+    <View style={[s.summary,{borderTopColor:colors.line}]}><View style={s.summaryRow}><Text style={[s.totalLabel,{color:colors.muted}]}>Subtotal</Text><Text style={[s.total,{color:colors.text}]}>{formatNaira(total)}</Text></View><Text style={[s.muted,{color:colors.muted}]}>Shipping and taxes calculated at checkout.</Text><TouchableOpacity onPress={()=>router.push('/checkout')} style={[s.checkout,{backgroundColor:colors.accent}]}><Text style={[s.checkoutText,{color:colors.text}]}>Continue to checkout  ↗</Text></TouchableOpacity><TouchableOpacity onPress={clearCart} style={s.clear}><Text style={[s.remove,{color:colors.muted}]}>Clear bag</Text></TouchableOpacity></View>
    </>}
   </ScrollView>
  </View>;
