@@ -12,14 +12,14 @@ const symbols: Record<string,{ios:string;android:string;web:string}> = {
  cart:{ios:'bag.fill',android:'shopping_bag',web:'shopping_bag'},
  profile:{ios:'person.crop.circle.fill',android:'account_circle',web:'account_circle'},
 };
-function TabGlass(){const {colors}=useAppearance();return <GlassView glassEffectStyle="regular" colorScheme="dark" style={{flex:1,backgroundColor:colors.glass,borderTopWidth:1,borderTopColor:colors.line}}/>;}
+function TabGlass(){const {colors}=useAppearance();return <GlassView glassEffectStyle="regular" colorScheme="dark" style={{flex:1,backgroundColor:colors.glass,borderWidth:1,borderColor:colors.line,borderRadius:28}}/>;}
 export default function AppTabs() {
  const {items}=useCart();const {colors}=useAppearance();const cartCount=items.reduce((sum,item)=>sum+item.quantity,0);
  return <Tabs screenOptions={({route})=>({
   headerShown:false,tabBarActiveTintColor:colors.text,tabBarInactiveTintColor:colors.muted,
-  tabBarStyle:{position:'absolute',backgroundColor:'transparent',borderTopWidth:0,height:82,paddingTop:10,paddingBottom:22,elevation:0},
+  tabBarStyle:{position:'absolute',left:14,right:14,bottom:14,backgroundColor:'transparent',borderTopWidth:0,height:76,paddingTop:8,paddingBottom:9,elevation:0,borderRadius:28,overflow:'hidden'},
   tabBarBackground:()=> <TabGlass/>,tabBarLabelStyle:{fontSize:9,fontWeight:'700',letterSpacing:0.6},
-  tabBarIcon:({color,focused})=><View style={{width:38,height:32,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:focused?colors.glass:'transparent'}}><SymbolView name={symbols[route.name]} tintColor={color} size={21}/></View>,
+  tabBarIcon:({color,focused})=><View style={{width:38,height:30,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:focused?colors.elevated:'transparent'}}><SymbolView name={symbols[route.name]} tintColor={color} size={20}/></View>,
   sceneStyle:{backgroundColor:colors.background},tabBarHideOnKeyboard:true,
  })}>
   <Tabs.Screen name="index" options={{title:'Home'}}/>
@@ -28,6 +28,6 @@ export default function AppTabs() {
   <Tabs.Screen name="cart" options={{title:'Bag',tabBarBadge:cartCount>0?cartCount:undefined,tabBarBadgeStyle:{backgroundColor:colors.accent,color:colors.accentText,fontSize:9}}}/>
   <Tabs.Screen name="profile" options={{title:'You'}}/>
   <Tabs.Screen name="wishlist" options={{href:null}}/>
-  <Tabs.Screen name="product/[id]" options={{href:null,tabBarStyle:{display:"none"}}}/>
+  <Tabs.Screen name="product/[id]" options={{href:null,tabBarStyle:{display:'none'}}}/>
  </Tabs>;
 }
