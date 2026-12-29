@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { products } from '@/data/products';
 
 export type CartItem = { id: string; name: string; price: number; size: string; quantity: number };
 type CartValue = {
@@ -23,7 +24,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
    .then(saved => {
     if (!active || !saved) return;
     const parsed: unknown = JSON.parse(saved);
-    if (Array.isArray(parsed)) setItems(parsed as CartItem[]);
+    if (Array.isArray(parsed)) setItems((parsed as CartItem[]).map(item => ({ ...item, price: products.find(product => product.id === item.id)?.price ?? item.price })));
    })
    .catch(() => {})
    .finally(() => { if (active) setHydrated(true); });
