@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
+
+const PAYMENT_API = 'https://nigrum-stare-payments.vercel.app/api/paystack/initialize';
 
 const fields = [
  ['email','EMAIL ADDRESS','you@example.com'],
@@ -19,17 +22,47 @@ export default function CheckoutScreen() {
  const { items, total } = useCart();
  const { colors } = useAppearance();
  const [form,setForm] = useState<Record<string,string>>({country:'Nigeria'});
- const [saved,setSaved] = useState(false);
- const update = (key:string,value:string) => { setForm(old=>({...old,[key]:value})); setSaved(false); };
- const save = () => {
+ const [processing,setProcessing] = useState(false);
+ const update = (key:string,value:string) => setForm(old=>({...old,[key]:value}));
+
+ const pay = async () => {
   const missing = fields.filter(([key])=>!form[key]?.trim());
   if (!items.length) { Alert.alert('Your bag is empty','Add a piece before checking out.'); return; }
   if (missing.length) { Alert.alert('Complete your details','Please fill in all contact and delivery fields.'); return; }
   const email = form.email.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { Alert.alert('Check your email','Enter a valid email address.'); return; }
-  setSaved(true);
-  Alert.alert('Delivery details saved','Your details are ready. Paystack payment will be activated after the secure server connection and account setup are complete.');
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { Alert.alert('Check your email','Enter a valid email address.'); return; }
+
+  setProcessing(true);
+  try {
+   const response = await fetch(PAYMENT_API, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+     customer:{
+      email,
+      name:form.name.trim(),
+      phone:form.phone.trim(),
+      address:form.address.trim(),
+      city:form.city.trim(),
+      region:form.region.trim(),
+      country:form.country.trim(),
+     },
+     items:items.map(item=>({id:item.id,size:item.size,quantity:item.quantity})),
+    }),
+   });
+   const result = await response.json();
+   if (!response.ok || !result.authorizationUrl) {
+    throw new Error(result.error || 'We could not start your payment. Please try again.');
+   }
+   await WebBrowser.openBrowserAsync(result.authorizationUrl);
+  } catch (error) {
+   const message = error instanceof Error ? error.message : 'Please check your connection and try again.';
+   Alert.alert('Payment could not start',message);
+  } finally {
+   setProcessing(false);
+  }
  };
+
  return <View style={[s.page,{backgroundColor:colors.background}]}>
   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
    <TouchableOpacity onPress={()=>router.back()}><Text style={[s.back,{color:colors.muted}]}>‹  BACK TO BAG</Text></TouchableOpacity>
@@ -40,7 +73,7 @@ export default function CheckoutScreen() {
     <Text style={[s.label,{color:colors.muted}]}>ORDER SUMMARY</Text>
     <Text style={[s.pieces,{color:colors.text}]}>{items.reduce((n,x)=>n+x.quantity,0)} pieces</Text>
     <Text style={[s.total,{color:colors.text}]}>$ {total.toFixed(2)}</Text>
-    <Text style={[s.hint,{color:colors.muted}]}>Shipping calculated after delivery details are reviewed.</Text>
+    <Text style={[s.hint,{color:colors.muted}]}>Shipping is not included in this payment test and must be confirmed before launch.</Text>
    </View>
    <Text style={[s.section,{color:colors.text}]}>Contact & delivery</Text>
    {fields.map(([key,label,placeholder])=><View key={key} style={s.field}>
@@ -50,12 +83,12 @@ export default function CheckoutScreen() {
    <View style={[s.payment,{borderColor:colors.line}]}>
     <Text style={[s.label,{color:colors.muted}]}>PAYMENT METHOD</Text>
     <Text style={[s.payName,{color:colors.text}]}>Paystack</Text>
-    <Text style={[s.hint,{color:colors.muted}]}>Secure card payment in USD ($). Payment activation is the next integration step.</Text>
+    <Text style={[s.hint,{color:colors.muted}]}>Secure card payment. You will be redirected to Paystack to complete payment.</Text>
    </View>
-   <TouchableOpacity onPress={save} style={[s.button,{backgroundColor:colors.accent}]}>
-    <Text style={[s.buttonText,{color:colors.text}]}>{saved?'Details saved ✓':'Save delivery details'}</Text>
+   <TouchableOpacity disabled={processing} onPress={pay} style={[s.button,{backgroundColor:colors.accent,opacity:processing?0.6:1}]}>
+    <Text style={[s.buttonText,{color:colors.text}]}>{processing?'Connecting to Paystack…':'Continue to secure payment'}</Text>
    </TouchableOpacity>
-   <Text style={[s.hint,{color:colors.muted,textAlign:'center'}]}>No payment is taken on this step.</Text>
+   <Text style={[s.hint,{color:colors.muted,textAlign:'center'}]}>Your order is confirmed only after Paystack verifies payment.</Text>
   </ScrollView>
  </View>;
 }
