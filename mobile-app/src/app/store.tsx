@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated,{FadeInDown} from 'react-native-reanimated';
 import { useCart } from '@/context/cart-context';
 import { useWishlist } from '@/context/wishlist-context';
@@ -29,7 +29,7 @@ export default function StoreScreen(){
     <TouchableOpacity onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})}><Text numberOfLines={1} style={[s.name,{color:colors.text}]}>{p.name}</Text></TouchableOpacity>
     <Text style={[s.price,{color:colors.muted}]}>$ {p.price.toFixed(2)}</Text>
     {p.type!=='ACCESSORY'?<View style={s.sizes}>{sizes.map(z=><TouchableOpacity key={z} onPress={()=>setSelected(v=>({...v,[p.id]:z}))} style={[s.size,{borderBottomColor:(selected[p.id]||'M')===z?colors.text:'transparent'}]}><Text style={{color:(selected[p.id]||'M')===z?colors.text:colors.muted,fontSize:9}}>{z}</Text></TouchableOpacity>)}</View>:<Text style={[s.one,{color:colors.muted}]}>ONE SIZE</Text>}
-    <TouchableOpacity style={[s.add,{borderBottomColor:colors.line}]} onPress={()=>{const size=p.type==='ACCESSORY'?'ONE SIZE':(selected[p.id]||'M');addItem({id:p.id,name:p.name,price:p.price,size});Alert.alert('Added to bag',p.name+' · '+size)}}><Text style={[s.addText,{color:colors.text}]}>Add to bag  +</Text></TouchableOpacity>
+    <TouchableOpacity style={[s.add,{borderBottomColor:colors.line}]} onPress={()=>{const size=p.type==='ACCESSORY'?'ONE SIZE':(selected[p.id]||'M');addItem({id:p.id,name:p.name,price:p.price,size})}}><Text style={[s.addText,{color:colors.text}]}>Add to bag  +</Text></TouchableOpacity>
    </Animated.View>)}</View>
    {filtered.length===0&&<Text style={[s.empty,{color:colors.muted}]}>No pieces found. Try another search.</Text>}
   </ScrollView>
