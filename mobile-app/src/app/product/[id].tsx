@@ -1,42 +1,28 @@
 import { useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Animated,{FadeInDown} from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCart } from '@/context/cart-context';
 import { useWishlist } from '@/context/wishlist-context';
+import { useAppearance } from '@/context/appearance-context';
+import { GlassSurface } from '@/components/glass-surface';
 import { products } from '@/data/products';
-
 const sizes=['S','M','L','XL'];
 export default function ProductDetailScreen(){
- const {id}=useLocalSearchParams<{id:string}>();
- const router=useRouter();
- const product=products.find(p=>p.id===id);
- const [size,setSize]=useState('M');
- const {addItem}=useCart();
- const {toggleFavourite,isFavourite}=useWishlist();
- if(!product)return <View style={s.page}><Text style={s.name}>PRODUCT NOT FOUND</Text><TouchableOpacity onPress={()=>router.back()}><Text style={s.back}>GO BACK</Text></TouchableOpacity></View>;
+ const {id}=useLocalSearchParams<{id:string}>();const router=useRouter();const {colors}=useAppearance();const product=products.find(p=>p.id===id);
+ const [size,setSize]=useState('M');const {addItem}=useCart();const {toggleFavourite,isFavourite}=useWishlist();
+ if(!product)return <View style={[s.page,{backgroundColor:colors.background}]}><Text style={{color:colors.text}}>PRODUCT NOT FOUND</Text><TouchableOpacity onPress={()=>router.back()}><Text style={{color:colors.muted}}>GO BACK</Text></TouchableOpacity></View>;
  const oneSize=product.type==='ACCESSORY';
- return <ScrollView style={s.page} contentContainerStyle={s.content}>
-  <TouchableOpacity onPress={()=>router.back()}><Text style={s.back}>←  BACK TO STORE</Text></TouchableOpacity>
-  <View style={s.visual}>
-   <Image source={product.image} style={s.productImage} resizeMode="cover"/>
-   <View style={s.imageShade}/><Text style={s.code}>NIGRUM STARE / {product.id.toUpperCase()}</Text>
-   <TouchableOpacity style={s.heart} onPress={()=>toggleFavourite(product)}><Text style={s.heartText}>{isFavourite(product.id)?'♥  SAVED':'♡  SAVE PIECE'}</Text></TouchableOpacity>
-  </View>
-  <Text style={s.eyebrow}>THE COLLECTION / 2026</Text>
-  <Text style={s.name}>{product.name}</Text>
-  <Text style={s.price}>$ {product.price.toFixed(2)}</Text>
-  <Text style={s.description}>{product.description}</Text>
-  <Text style={s.label}>SELECT SIZE {oneSize?'· ONE SIZE':''}</Text>
-  {oneSize?<View style={s.one}><Text style={s.oneText}>ONE SIZE</Text></View>:<View style={s.sizes}>{sizes.map(item=><TouchableOpacity key={item} onPress={()=>setSize(item)} style={[s.size,size===item&&s.active]}><Text style={{color:size===item?'#080808':'#ccc',fontWeight:'700'}}>{item}</Text></TouchableOpacity>)}</View>}
-  <TouchableOpacity style={s.add} onPress={()=>{addItem({id:product.id,name:product.name,price:product.price,size:oneSize?'ONE SIZE':size});Alert.alert('ADDED TO BAG',product.name+' has been added to your bag.')}}><Text style={s.addText}>ADD TO BAG  +</Text></TouchableOpacity>
-  <Text style={s.note}>DESIGNED WITH INTENTION. WORN WITH CONFIDENCE.</Text>
- </ScrollView>;
+ return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+  <View style={s.top}><TouchableOpacity onPress={()=>router.back()}><Text style={[s.back,{color:colors.text}]}>‹  BACK</Text></TouchableOpacity><Text style={[s.code,{color:colors.muted}]}>NIGRUM STARE / {product.id.toUpperCase()}</Text></View>
+  <Animated.View entering={FadeInDown.duration(550)} style={s.visual}><Image source={product.image} style={s.image} resizeMode="cover"/><View style={s.imageShade}/><GlassSurface style={s.save}><TouchableOpacity onPress={()=>toggleFavourite(product)}><Text style={s.saveText}>{isFavourite(product.id)?'♥ SAVED':'♡ SAVE'}</Text></TouchableOpacity></GlassSurface><Text style={s.visualLabel}>THE COLLECTION / 2027</Text></Animated.View>
+  <Animated.View entering={FadeInDown.delay(100).duration(500)}><Text style={[s.eyebrow,{color:colors.muted}]}>DESIGNED WITH INTENTION</Text><Text style={[s.name,{color:colors.text}]}>{product.name}</Text><Text style={[s.price,{color:colors.text}]}>$ {product.price.toFixed(2)}</Text><Text style={[s.description,{color:colors.muted}]}>{product.description}</Text>
+   <View style={s.labelRow}><Text style={[s.label,{color:colors.text}]}>SELECT SIZE</Text><Text style={[s.sizeNote,{color:colors.muted}]}>{oneSize?'ONE SIZE':'SIZE GUIDE  ↗'}</Text></View>
+   {oneSize?<View style={[s.one,{borderColor:colors.line}]}><Text style={[s.oneText,{color:colors.text}]}>ONE SIZE</Text></View>:<View style={s.sizes}>{sizes.map(item=><TouchableOpacity key={item} onPress={()=>setSize(item)} style={[s.size,{borderColor:size===item?colors.accent:colors.line,backgroundColor:size===item?colors.accent:'transparent'}]}><Text style={{color:size===item?colors.accentText:colors.text,fontWeight:'800',fontSize:11}}>{item}</Text></TouchableOpacity>)}</View>}
+   <GlassSurface style={s.details}><Text style={[s.detailsTitle,{color:colors.text}]}>THE DETAILS</Text><Text style={[s.detailsCopy,{color:colors.muted}]}>Thoughtful construction. A considered fit. Designed to become part of your everyday uniform.</Text></GlassSurface>
+  </Animated.View>
+ </ScrollView>
+ <View style={[s.bottom,{backgroundColor:colors.background,borderTopColor:colors.line}]}><View><Text style={[s.bottomPrice,{color:colors.text}]}>$ {product.price.toFixed(2)}</Text><Text style={[s.bottomHint,{color:colors.muted}]}>{oneSize?'ONE SIZE':'SIZE '+size}</Text></View><TouchableOpacity style={[s.add,{backgroundColor:colors.accent}]} onPress={()=>{addItem({id:product.id,name:product.name,price:product.price,size:oneSize?'ONE SIZE':size});Alert.alert('ADDED TO BAG',product.name+' · '+(oneSize?'ONE SIZE':size));}}><Text style={[s.addText,{color:colors.accentText}]}>ADD TO BAG  +</Text></TouchableOpacity></View>
+ </View>;
 }
-const s=StyleSheet.create({
- page:{flex:1,backgroundColor:'#080808'},content:{padding:18,paddingTop:62,paddingBottom:50},back:{color:'#aaa',fontSize:10,letterSpacing:2,marginBottom:22},
- visual:{height:430,backgroundColor:'#171717',alignItems:'center',justifyContent:'center',marginBottom:28,overflow:'hidden'},productImage:{width:'100%',height:'100%',position:'absolute'},imageShade:{...StyleSheet.absoluteFillObject,backgroundColor:'#00000010'},
- code:{position:'absolute',top:16,left:14,color:'#fff',fontSize:8,letterSpacing:2,backgroundColor:'#08080899',padding:7},heart:{position:'absolute',top:10,right:10,padding:10,backgroundColor:'#080808dd'},heartText:{color:'#fff',fontSize:9,letterSpacing:1},
- eyebrow:{color:'#777',fontSize:9,letterSpacing:3},name:{color:'#fff',fontSize:27,fontWeight:'900',letterSpacing:1,marginTop:10},price:{color:'#ddd',fontSize:16,marginTop:10},description:{color:'#999',fontSize:13,lineHeight:22,marginTop:18,marginBottom:28},
- label:{color:'#eee',fontSize:10,letterSpacing:2,marginBottom:12},sizes:{flexDirection:'row',gap:10,marginBottom:24},size:{width:48,height:44,borderWidth:1,borderColor:'#444',alignItems:'center',justifyContent:'center'},active:{backgroundColor:'#fff',borderColor:'#fff'},
- one:{height:44,borderWidth:1,borderColor:'#444',justifyContent:'center',paddingHorizontal:14,marginBottom:24},oneText:{color:'#ddd',fontSize:10,letterSpacing:2},add:{backgroundColor:'#fff',paddingVertical:17,alignItems:'center'},addText:{color:'#080808',fontSize:11,fontWeight:'900',letterSpacing:2},note:{color:'#666',fontSize:8,letterSpacing:2,textAlign:'center',marginTop:25}
-});
+const s=StyleSheet.create({page:{flex:1},content:{paddingHorizontal:16,paddingTop:60,paddingBottom:120},top:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:17},back:{fontSize:11,fontWeight:'800'},code:{fontSize:7,letterSpacing:1},visual:{height:460,borderRadius:22,overflow:'hidden',backgroundColor:'#222',marginBottom:25},image:{width:'100%',height:'100%'},imageShade:{...StyleSheet.absoluteFillObject,backgroundColor:'rgba(0,0,0,0.08)'},save:{position:'absolute',top:13,right:13,paddingHorizontal:13,paddingVertical:10,borderRadius:20},saveText:{color:'#fff',fontSize:8,fontWeight:'900',letterSpacing:1},visualLabel:{position:'absolute',bottom:15,left:15,color:'#fff',fontSize:8,letterSpacing:2,backgroundColor:'rgba(0,0,0,0.35)',padding:8,borderRadius:7},eyebrow:{fontSize:8,letterSpacing:2},name:{fontSize:27,fontWeight:'900',letterSpacing:-0.5,marginTop:8},price:{fontSize:16,fontWeight:'700',marginTop:8},description:{fontSize:12,lineHeight:21,marginTop:15,marginBottom:25},labelRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},label:{fontSize:9,fontWeight:'900',letterSpacing:1.2},sizeNote:{fontSize:8,letterSpacing:1},sizes:{flexDirection:'row',gap:9,marginTop:13},size:{width:52,height:46,borderWidth:1,borderRadius:12,alignItems:'center',justifyContent:'center'},one:{height:46,borderWidth:1,borderRadius:12,justifyContent:'center',paddingHorizontal:15,marginTop:13},oneText:{fontSize:10,letterSpacing:1},details:{padding:16,borderRadius:15,marginTop:25},detailsTitle:{fontSize:9,fontWeight:'900',letterSpacing:1.2},detailsCopy:{fontSize:11,lineHeight:18,marginTop:8},bottom:{position:'absolute',bottom:0,left:0,right:0,paddingHorizontal:17,paddingTop:13,paddingBottom:26,borderTopWidth:1,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},bottomPrice:{fontSize:15,fontWeight:'900'},bottomHint:{fontSize:8,marginTop:4,letterSpacing:1},add:{width:'62%',paddingVertical:16,borderRadius:12,alignItems:'center'},addText:{fontSize:9,fontWeight:'900',letterSpacing:1}});
