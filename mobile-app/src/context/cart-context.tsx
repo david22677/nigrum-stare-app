@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { products } from '@/data/products';
-import { products } from '@/data/products';
 
 export type CartItem = { id: string; name: string; price: number; size: string; quantity: number };
 type CartValue = {
