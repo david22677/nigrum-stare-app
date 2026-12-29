@@ -1,6 +1,7 @@
-import { calculateOrder, env, json, newReference, supabaseHeaders, supabaseUrl, validateCustomer, paystackRequest } from '../../lib/paystack.js';
+import { calculateOrder, cors, env, json, newReference, supabaseHeaders, supabaseUrl, validateCustomer, paystackRequest } from '../../lib/paystack.js';
 
 export default async function handler(req: any, res: any) {
+  if (cors(req, res)) return;
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
     const customer = validateCustomer(req.body?.customer);
