@@ -1,14 +1,14 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 export const PRODUCTS: Record<string, { name: string; price: number }> = {
-  ns01: { name: 'SIGNATURE T-SHIRT', price: 140 },
-  ns02: { name: 'CLASSIC HOODIE', price: 220 },
+  ns01: { name: 'SIGNATURE T-SHIRT', price: 272500600 },
+  ns02: { name: 'CLASSIC HOODIE', price: 307400 },
   ns03: { name: 'SWEATSHIRT & SHORTS SET', price: 195 },
-  ns04: { name: 'HEAVYWEIGHT HOODIE', price: 235 },
-  ns05: { name: 'ITALIAN PANTS', price: 160 },
-  ns06: { name: 'ESSENTIAL SHIRT', price: 125 },
-  ns07: { name: 'MODERN KAFTAN', price: 180 },
-  ns08: { name: 'TRUCKER CAP', price: 70 },
+  ns04: { name: 'HEAVYWEIGHT HOODIE', price: 328400 },
+  ns05: { name: 'ITALIAN PANTS', price: 223600 },
+  ns06: { name: 'ESSENTIAL SHIRT', price: 174700 },
+  ns07: { name: 'MODERN KAFTAN', price: 251500 },
+  ns08: { name: 'TRUCKER CAP', price: 97800 },
 };
 
 export type OrderItem = { id: string; size: string; quantity: number };
@@ -79,7 +79,7 @@ export function validateCustomer(value: any): Customer | null {
   return customer;
 }
 
-export function calculateOrder(items: any): { items: Array<OrderItem & { name: string; unitPrice: number }>; amountCents: number } | null {
+export function calculateOrder(items: any): { items: Array<OrderItem & { name: string; unitPrice: number }>; amountKobo: number } | null {
   if (!Array.isArray(items) || items.length < 1 || items.length > 30) return null;
   const normalized: Array<OrderItem & { name: string; unitPrice: number }> = [];
   let total = 0;
@@ -125,7 +125,7 @@ export async function verifyAndMarkPaid(reference: string) {
   if (!order) throw new Error('Order not found');
   if (order.status === 'paid') return { paid: true, order };
   const transaction = await paystackRequest(`/transaction/verify/${encodeURIComponent(reference)}`);
-  if (transaction.status !== 'success' || transaction.currency !== 'USD' || transaction.amount !== order.amount_cents) {
+  if (transaction.status !== 'success' || transaction.currency !== 'NGN' || transaction.amount !== order.amount_cents) {
     return { paid: false, order };
   }
   const update = await fetch(supabaseUrl(`orders?reference=eq.${encodeURIComponent(reference)}`), {
