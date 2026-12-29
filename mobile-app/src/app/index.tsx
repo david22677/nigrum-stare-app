@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import { products } from '@/data/products';
 import { useAppearance } from '@/context/appearance-context';
 
+const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
+
 export default function HomeScreen(){
  const router=useRouter();
  const {colors}=useAppearance();
@@ -32,7 +34,7 @@ export default function HomeScreen(){
    <View style={s.grid}>{products.slice(0,4).map((item,i)=><TouchableOpacity key={item.id} activeOpacity={0.9} style={s.product} onPress={()=>router.push({pathname:'/product/[id]',params:{id:item.id}})}>
     <Image source={item.image} style={s.productImage} resizeMode="cover"/>
     <Text numberOfLines={1} style={[s.productName,{color:colors.text}]}>{item.name}</Text>
-    <Text style={[s.price,{color:colors.muted}]}>$ {item.price.toFixed(2)}</Text>
+    <Text style={[s.price,{color:colors.muted}]}>{formatNaira(item.price)}</Text>
    </TouchableOpacity>)}</View>
    <View style={[s.note,{borderTopColor:colors.line}]}>
     <Text style={[s.kicker,{color:colors.muted}]}>THE NIGRUM STARE APPROACH</Text>
