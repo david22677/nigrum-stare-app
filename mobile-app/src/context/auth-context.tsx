@@ -1,21 +1,31 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API = 'https://nigrum-stare-payments.vercel.app/api/auth';
+const API = 'https://nigrum-stare-payments.vercel.app/api';
 const STORAGE_KEY = '@nigrum_stare_auth';
 type User = { id: string; email: string };
 type Session = { access_token: string; refresh_token: string; expires_at: number; user: User };
+export type CustomerOrder = {
+  reference: string;
+  items: Array<{ id: string; name: string; size: string; quantity: number; unitPrice: number }>;
+  amount_cents: number;
+  currency: string;
+  status: string;
+  created_at: string;
+  paid_at: string | null;
+};
 type AuthValue = {
   user: User | null;
   loading: boolean;
   requestCode: (email: string) => Promise<void>;
   verifyCode: (email: string, token: string) => Promise<void>;
+  fetchOrders: () => Promise<CustomerOrder[]>;
   signOut: () => Promise<void>;
 };
 const AuthContext = createContext<AuthValue | null>(null);
 
 async function post(path: string, body: Record<string, string>) {
-  const response = await fetch(`${API}/${path}`, {
+  const response = await fetch(`${API}/auth/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -74,6 +84,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const next = toSession(await post('verify-code', { email: email.trim().toLowerCase(), token: token.trim() }));
       setSession(next);
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    },
+    fetchOrders: async () => {
+      if (!session) throw new Error('Sign in to view your orders.');
+      let current = session;
+      if (current.expires_at < Math.floor(Date.now() / 1000) + 60) {
+        current = toSession(await post('refresh', { refresh_token: current.refresh_token }));
+        setSession(current);
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+      }
+      const response = await fetch(`${API}/orders`, { headers: { Authorization: `Bearer ${current.access_token}` } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'We could not load your orders.');
+      return Array.isArray(data.orders) ? data.orders as CustomerOrder[] : [];
     },
     signOut: async () => {
       setSession(null);
