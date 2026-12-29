@@ -12,7 +12,7 @@ export default function ProductDetailScreen(){
  if(!product)return <View style={[s.page,{backgroundColor:colors.background}]}><Text style={{color:colors.text}}>Product not found.</Text><TouchableOpacity onPress={()=>router.back()}><Text style={{color:colors.muted}}>Go back</Text></TouchableOpacity></View>;
  const oneSize=product.type==='ACCESSORY';
  return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
-  <View style={s.top}><TouchableOpacity onPress={()=>router.back()}><Text style={[s.back,{color:colors.text}]}>‹  Back</Text></TouchableOpacity><Text style={[s.code,{color:colors.muted]}>{product.id.toUpperCase()}</Text></View>
+  <View style={s.top}><TouchableOpacity onPress={()=>router.back()}><Text style={[s.back,{color:colors.text}]}>‹  Back</Text></TouchableOpacity><Text style={[s.code,{color:colors.muted}]}>{product.id.toUpperCase()}</Text></View>
   <View style={s.visual}><Image source={product.image} style={s.image} resizeMode="cover"/><TouchableOpacity onPress={()=>toggleFavourite({id:product.id,name:product.name,price:product.price,type:product.type})} style={s.save}><Text style={[s.saveText,{color:colors.text}]}>{isFavourite(product.id)?'♥':'♡'}</Text></TouchableOpacity></View>
   <Text style={[s.type,{color:colors.muted}]}>{product.type}</Text><Text style={[s.name,{color:colors.text}]}>{product.name}</Text><Text style={[s.price,{color:colors.text}]}>$ {product.price.toFixed(2)}</Text>
   <Text style={[s.description,{color:colors.muted}]}>{product.description}</Text>
