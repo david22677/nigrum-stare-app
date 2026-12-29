@@ -3,13 +3,13 @@ import { SymbolView } from 'expo-symbols';
 import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
 
-const symbols: Record<string,{ios:string;android:string;web:string}> = {
+const symbols = {
  index:{ios:'house',android:'home',web:'home'},
  store:{ios:'square.grid.2x2',android:'grid_view',web:'grid_view'},
  categories:{ios:'square.stack',android:'category',web:'category'},
  cart:{ios:'bag',android:'shopping_bag',web:'shopping_bag'},
  profile:{ios:'person.crop.circle',android:'account_circle',web:'account_circle'},
-};
+} as const;
 export default function AppTabs() {
  const {items}=useCart();
  const {colors}=useAppearance();
@@ -20,7 +20,7 @@ export default function AppTabs() {
   tabBarInactiveTintColor:colors.muted,
   tabBarStyle:{position:'absolute',left:0,right:0,bottom:0,backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.line,height:70,paddingTop:9,paddingBottom:9,elevation:0,shadowOpacity:0},
   tabBarLabelStyle:{fontSize:10,fontWeight:'500',letterSpacing:0.2,marginTop:3},
-  tabBarIcon:({color})=><SymbolView name={symbols[route.name]} tintColor={color} size={20}/>,
+  tabBarIcon:({color})=><SymbolView name={symbols[route.name as keyof typeof symbols]} tintColor={color} size={20}/>,
   sceneStyle:{backgroundColor:colors.background},
  })}>
   <Tabs.Screen name="index" options={{title:'Home'}}/>
