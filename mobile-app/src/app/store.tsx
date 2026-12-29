@@ -7,6 +7,7 @@ import { useAppearance } from '@/context/appearance-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { products } from '@/data/products';
 
+const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
 const filters=['ALL','T-SHIRT','HOODIE','SET','PANTS','SHIRT','KAFTAN','ACCESSORY'];
 const sizes=['S','M','L','XL'];
 export default function StoreScreen(){
@@ -27,7 +28,7 @@ export default function StoreScreen(){
    <View style={s.grid}>{filtered.map((p,i)=><Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i*35,210)).duration(300)} style={s.card}>
     <View style={s.visual}><TouchableOpacity activeOpacity={0.9} onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})}><Image source={p.image} style={s.image} resizeMode="cover"/></TouchableOpacity><TouchableOpacity onPress={()=>toggleFavourite({id:p.id,name:p.name,price:p.price,type:p.type})} style={s.heart}><Text style={{color:colors.text,fontSize:20}}>{isFavourite(p.id)?'♥':'♡'}</Text></TouchableOpacity></View>
     <TouchableOpacity onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})}><Text numberOfLines={1} style={[s.name,{color:colors.text}]}>{p.name}</Text></TouchableOpacity>
-    <Text style={[s.price,{color:colors.muted}]}>$ {p.price.toFixed(2)}</Text>
+    <Text style={[s.price,{color:colors.muted}]}>{formatNaira(p.price)}</Text>
     {p.type!=='ACCESSORY'?<View style={s.sizes}>{sizes.map(z=><TouchableOpacity key={z} onPress={()=>setSelected(v=>({...v,[p.id]:z}))} style={[s.size,{borderBottomColor:(selected[p.id]||'M')===z?colors.text:'transparent'}]}><Text style={{color:(selected[p.id]||'M')===z?colors.text:colors.muted,fontSize:9}}>{z}</Text></TouchableOpacity>)}</View>:<Text style={[s.one,{color:colors.muted}]}>ONE SIZE</Text>}
     <TouchableOpacity style={[s.add,{borderBottomColor:colors.line}]} onPress={()=>{const size=p.type==='ACCESSORY'?'ONE SIZE':(selected[p.id]||'M');addItem({id:p.id,name:p.name,price:p.price,size})}}><Text style={[s.addText,{color:colors.text}]}>Add to bag  +</Text></TouchableOpacity>
    </Animated.View>)}</View>
