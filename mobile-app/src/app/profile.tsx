@@ -1,4 +1,4 @@
-import { ScrollView,StyleSheet,Text,TouchableOpacity,View } from 'react-native';
+import { Alert, ScrollView,StyleSheet,Text,TouchableOpacity,View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAppearance } from '@/context/appearance-context';
 import { useCart } from '@/context/cart-context';
@@ -8,10 +8,10 @@ export default function ProfileScreen(){
  const {colors,appearance,toggleAppearance}=useAppearance();const router=useRouter();const {items}=useCart();const {favourites}=useWishlist();
  const bagCount=items.reduce((n,x)=>n+x.quantity,0);
  const rows=[
-  {label:'Account information',detail:'Personal details and preferences',action:()=>{}},
+  {label:'Account information',detail:'Personal details and preferences',action:()=>Alert.alert('Account information','Account sign-in will be available in a future release.')},
   {label:'Saved pieces',detail:favourites.length+' saved',action:()=>router.push('/wishlist')},
   {label:'Shopping bag',detail:bagCount+' items',action:()=>router.push('/cart')},
-  {label:'Orders',detail:'Order history',action:()=>{}},
+  {label:'Orders',detail:'Order history',action:()=>Alert.alert('Order history','Orders will appear here once checkout is enabled.')},
  ];
  return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
   <Text style={[s.eyebrow,{color:colors.muted}]}>NIGRUM STARE</Text><Text style={[s.heading,{color:colors.text}]}>Your space</Text>
