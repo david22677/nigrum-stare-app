@@ -12,7 +12,7 @@ export default function ProfileScreen(){
   {label:'Account information',detail:loading?'Checking account…':user?user.email:'Sign in or create an account',action:()=>router.push('/auth')},
   {label:'Saved pieces',detail:favourites.length+' saved',action:()=>router.push('/wishlist')},
   {label:'Shopping bag',detail:bagCount+' items',action:()=>router.push('/cart')},
-  {label:'Orders',detail:'Order history and delivery updates',action:()=>Alert.alert('Order history','Your account sign-in is being connected first. Order history and delivery updates are the next step.')},
+  {label:'Orders',detail:'Order history and delivery updates',action:()=>router.push('/orders')},
  ];
  const confirmSignOut=()=>Alert.alert('Sign out','Are you sure you want to sign out of your NIGRUM STARE account?',[{text:'Cancel',style:'cancel'},{text:'Sign out',style:'destructive',onPress:()=>signOut()}]);
  return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
