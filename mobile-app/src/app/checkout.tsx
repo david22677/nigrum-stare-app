@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
 
+const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
 const PAYMENT_API = 'https://nigrum-stare-payments.vercel.app/api/paystack/initialize';
 
 const fields = [
@@ -72,8 +73,8 @@ export default function CheckoutScreen() {
    <View style={[s.summary,{borderColor:colors.line,backgroundColor:colors.surface}]}>
     <Text style={[s.label,{color:colors.muted}]}>ORDER SUMMARY</Text>
     <Text style={[s.pieces,{color:colors.text}]}>{items.reduce((n,x)=>n+x.quantity,0)} pieces</Text>
-    <Text style={[s.total,{color:colors.text}]}>$ {total.toFixed(2)}</Text>
-    <Text style={[s.hint,{color:colors.muted}]}>Shipping is not included in this payment test and must be confirmed before launch.</Text>
+    <Text style={[s.total,{color:colors.text}]}>{formatNaira(total)}</Text>
+    <Text style={[s.hint,{color:colors.muted}]}>Shipping is not included and will be confirmed separately before launch.</Text>
    </View>
    <Text style={[s.section,{color:colors.text}]}>Contact & delivery</Text>
    {fields.map(([key,label,placeholder])=><View key={key} style={s.field}>
