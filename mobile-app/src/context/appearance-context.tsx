@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export type Appearance = 'mono' | 'field';
 const palettes = {
  mono: { background:'#08090A', surface:'#141619', elevated:'#1D2125', glass:'rgba(255,255,255,0.075)', text:'#F7F7F5', muted:'#92979C', line:'rgba(255,255,255,0.13)', accent:'#F4F4F0', accentText:'#090A0B', soft:'#24282D' },
- field: { background:'#11150F', surface:'#1D241A', elevated:'#293222', glass:'rgba(235,230,211,0.09)', text:'#F0EEE6', muted:'#AAA995', line:'rgba(235,230,211,0.16)', accent:'#B9A58A', accentText:'#17150F', soft:'#343D2B' },
+ field: { background:'#1E241B', surface:'#303D2A', elevated:'#4A5A40', glass:'rgba(74,90,64,0.22)', text:'#F4F0E8', muted:'#C2B8A6', line:'rgba(244,240,232,0.16)', accent:'#5A3E2B', accentText:'#F4F0E8', soft:'#4A5A40' },
 } as const;
 type Palette = { [K in keyof typeof palettes.mono]: string };
 type AppearanceValue = { appearance: Appearance; colors: Palette; toggleAppearance: () => void };
