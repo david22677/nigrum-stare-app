@@ -14,7 +14,7 @@ export default async function handler(req: any, res: any) {
       email: customer.email,
       customer,
       items: calculated.items,
-      amount_cents: calculated.amountCents,
+      amount_cents: calculated.amountKobo,
       currency: 'NGN',
       status: 'pending',
     };
@@ -34,7 +34,7 @@ export default async function handler(req: any, res: any) {
         body: JSON.stringify({
           email: customer.email,
           amount: calculated.amountKobo,
-          currency: 'USD',
+          currency: 'NGN',
           reference,
           callback_url: `${env('BACKEND_PUBLIC_URL').replace(/\/$/, '')}/api/paystack/callback`,
           channels: ['card'],
