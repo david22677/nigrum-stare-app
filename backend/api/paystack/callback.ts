@@ -1,4 +1,4 @@
-import { json } from '../../lib/paystack';
+import { json } from '../../lib/paystack.js';
 
 export default function handler(req: any, res: any) {
   if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
