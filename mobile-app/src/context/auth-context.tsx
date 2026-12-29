@@ -99,6 +99,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return Array.isArray(data.orders) ? data.orders as CustomerOrder[] : [];
     },
     signOut: async () => {
+      if (session?.access_token) {
+        await fetch(`${API}/auth/sign-out`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        }).catch(() => undefined);
+      }
       setSession(null);
       await AsyncStorage.removeItem(STORAGE_KEY);
     },
