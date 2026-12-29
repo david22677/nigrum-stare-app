@@ -1,48 +1,35 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useCart } from '@/context/cart-context';
 import { useWishlist } from '@/context/wishlist-context';
+import { useAppearance } from '@/context/appearance-context';
+import { GlassSurface } from '@/components/glass-surface';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { products } from '@/data/products';
 
+const filters=['ALL','T-SHIRT','HOODIE','SET','PANTS','SHIRT','KAFTAN','ACCESSORY'];
 const sizes=['S','M','L','XL'];
 export default function StoreScreen(){
- const router=useRouter();
- const {category}=useLocalSearchParams<{category?:string}>();
- const [selected,setSelected]=useState<Record<string,string>>({});
- const [query,setQuery]=useState('');
- const {addItem}=useCart();
- const {favourites,toggleFavourite,isFavourite}=useWishlist();
- const categoryProducts=category?products.filter(p=>p.type===category):products;
- const filtered=categoryProducts.filter(p=>(p.name+' '+p.type).toLowerCase().includes(query.trim().toLowerCase()));
- return <ScrollView style={s.page} contentContainerStyle={s.content}>
-  <Text style={s.eyebrow}>NIGRUM STARE / THE COLLECTION</Text>
-  <Text style={s.heading}>{category||'THE STORE.'}</Text>
-  <Text style={s.sub}>{category?'Selected pieces from this category.':'Essential pieces. Distinct presence.'}</Text>
-  <TouchableOpacity style={s.wishlistLink} onPress={()=>router.push('/wishlist')}><Text style={s.wishlistLinkText}>♡  SAVED PIECES ({favourites.length})</Text></TouchableOpacity>
-  <View style={s.search}><Text style={s.searchIcon}>⌕</Text><TextInput value={query} onChangeText={setQuery} placeholder="SEARCH THE COLLECTION" placeholderTextColor="#666" style={s.searchInput} autoCapitalize="none" returnKeyType="search"/><TouchableOpacity onPress={()=>setQuery('')}><Text style={s.searchClear}>{query?'CLEAR':''}</Text></TouchableOpacity></View>
-  <Text style={s.resultCount}>{filtered.length} {filtered.length===1?'PIECE':'PIECES'} FOUND</Text>
-  {category&&<TouchableOpacity onPress={()=>router.push('/store')} style={s.clear}><Text style={s.clearText}>← VIEW ALL PRODUCTS</Text></TouchableOpacity>}
-  <View style={s.grid}>{filtered.map((p,i)=><View key={p.id} style={s.card}>
-   <TouchableOpacity activeOpacity={0.9} onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})} style={s.visual}>
-    <Image source={p.image} style={s.productImage} resizeMode="cover"/>
-    <View style={s.imageShade}/><Text style={s.num}>NS — 0{i+1}</Text><Text style={s.type}>{p.type}</Text>
-   </TouchableOpacity>
-   <TouchableOpacity style={s.heart} onPress={()=>toggleFavourite(p)}><Text style={s.heartText}>{isFavourite(p.id)?'♥':'♡'}</Text></TouchableOpacity>
-   <TouchableOpacity onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})}><Text style={s.name}>{p.name}</Text></TouchableOpacity>
-   <Text style={s.price}>$ {p.price.toFixed(2)}</Text>
-   {p.type!=='ACCESSORY'?<View style={s.sizes}>{sizes.map(z=><TouchableOpacity key={z} onPress={()=>setSelected(v=>({...v,[p.id]:z}))} style={[s.size,(selected[p.id]||'M')===z&&s.active]}><Text style={{color:(selected[p.id]||'M')===z?'#080808':'#aaa',fontSize:9}}>{z}</Text></TouchableOpacity>)}</View>:<Text style={s.one}>ONE SIZE</Text>}
-   <TouchableOpacity style={s.add} onPress={()=>{const size=p.type==='ACCESSORY'?'ONE SIZE':(selected[p.id]||'M');addItem({id:p.id,name:p.name,price:p.price,size});Alert.alert('ADDED TO BAG',p.name+' · '+size)}}><Text style={s.addText}>ADD TO BAG +</Text></TouchableOpacity>
-  </View>)}</View>
-  {filtered.length===0&&<View style={s.emptyState}><Text style={s.empty}>NO MATCHES FOUND.</Text><Text style={s.emptyHint}>Try another name or category.</Text><TouchableOpacity onPress={()=>{setQuery('');if(category)router.push('/store')}}><Text style={s.clearText}>CLEAR SEARCH</Text></TouchableOpacity></View>}
- </ScrollView>;
+ const router=useRouter();const {category}=useLocalSearchParams<{category?:string}>();const {colors}=useAppearance();
+ const [selected,setSelected]=useState<Record<string,string>>({});const [query,setQuery]=useState('');const [activeFilter,setActiveFilter]=useState(category||'ALL');
+ const {addItem}=useCart();const {favourites,toggleFavourite,isFavourite}=useWishlist();
+ const filtered=useMemo(()=>products.filter(p=>(activeFilter==='ALL'||p.type===activeFilter)&&(p.name+' '+p.type).toLowerCase().includes(query.trim().toLowerCase())),[activeFilter,query]);
+ return <View style={[s.page,{backgroundColor:colors.background}]}>
+  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+   <View style={s.header}><View><Text style={[s.eyebrow,{color:colors.muted}]}>NIGRUM STARE / 2027</Text><Text style={[s.heading,{color:colors.text}]}>DISCOVER.</Text><Text style={[s.sub,{color:colors.muted}]}>A considered collection of essentials.</Text></View><TouchableOpacity onPress={()=>router.push('/wishlist')}><GlassSurface style={s.saved}><Text style={[s.savedText,{color:colors.text}]}>♡ {favourites.length}</Text></GlassSurface></TouchableOpacity></View>
+   <View style={[s.search,{backgroundColor:colors.surface,borderColor:colors.line}]}><Text style={[s.searchIcon,{color:colors.muted}]}>⌕</Text><TextInput value={query} onChangeText={setQuery} placeholder="Search the collection" placeholderTextColor={colors.muted} style={[s.searchInput,{color:colors.text}]} autoCapitalize="none" returnKeyType="search"/>{query.length>0&&<TouchableOpacity onPress={()=>setQuery('')}><Text style={[s.clear,{color:colors.muted}]}>×</Text></TouchableOpacity>}</View>
+   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{filters.map(item=><TouchableOpacity key={item} onPress={()=>setActiveFilter(item)} style={[s.filter,{borderColor:activeFilter===item?colors.accent:colors.line,backgroundColor:activeFilter===item?colors.accent:'transparent'}]}><Text style={{color:activeFilter===item?colors.accentText:colors.muted,fontSize:8,fontWeight:'800',letterSpacing:1}}>{item==='ALL'?'ALL PIECES':item}</Text></TouchableOpacity>)}</ScrollView>
+   <View style={s.countRow}><Text style={[s.count,{color:colors.muted}]}>{filtered.length} PIECES</Text><Text style={[s.count,{color:colors.muted}]}>CURATED SELECTION</Text></View>
+   <View style={s.grid}>{filtered.map((p,i)=><Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i*55,330)).duration(420)} style={s.card}>
+    <TouchableOpacity activeOpacity={0.9} onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})} style={[s.visual,{backgroundColor:colors.surface}]}><Image source={p.image} style={s.image} resizeMode="cover"/><View style={s.imageTop}><Text style={s.code}>NS—0{i+1}</Text><GlassSurface style={s.heart}><Text style={s.heartText}>{isFavourite(p.id)?'♥':'♡'}</Text></GlassSurface></View><View style={s.category}><Text style={s.categoryText}>{p.type}</Text></View></TouchableOpacity>
+    <TouchableOpacity onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})}><Text numberOfLines={1} style={[s.name,{color:colors.text}]}>{p.name}</Text></TouchableOpacity>
+    <Text style={[s.price,{color:colors.muted}]}>$ {p.price.toFixed(2)}</Text>
+    {p.type!=='ACCESSORY'?<View style={s.sizes}>{sizes.map(z=><TouchableOpacity key={z} onPress={()=>setSelected(v=>({...v,[p.id]:z}))} style={[s.size,{borderColor:(selected[p.id]||'M')===z?colors.accent:colors.line,backgroundColor:(selected[p.id]||'M')===z?colors.accent:'transparent'}]}><Text style={{color:(selected[p.id]||'M')===z?colors.accentText:colors.muted,fontSize:8,fontWeight:'700'}}>{z}</Text></TouchableOpacity>)}</View>:<Text style={[s.one,{color:colors.muted}]}>ONE SIZE</Text>}
+    <TouchableOpacity style={[s.add,{backgroundColor:colors.accent}]} onPress={()=>{const size=p.type==='ACCESSORY'?'ONE SIZE':(selected[p.id]||'M');addItem({id:p.id,name:p.name,price:p.price,size});Alert.alert('ADDED TO BAG',p.name+' · '+size)}}><Text style={[s.addText,{color:colors.accentText}]}>ADD TO BAG  +</Text></TouchableOpacity>
+   </Animated.View>)}</View>
+   {filtered.length===0&&<View style={s.empty}><Text style={[s.emptyTitle,{color:colors.text}]}>NOTHING MATCHED.</Text><Text style={[s.sub,{color:colors.muted}]}>Try another search or category.</Text></View>}
+  </ScrollView>
+ </View>;
 }
-const s=StyleSheet.create({
- page:{flex:1,backgroundColor:'#080808'},content:{padding:18,paddingTop:62,paddingBottom:40},eyebrow:{color:'#777',fontSize:9,letterSpacing:3},heading:{color:'#fff',fontSize:32,fontWeight:'900',marginTop:12},sub:{color:'#999',fontSize:13,marginTop:8,marginBottom:25},
- wishlistLink:{alignSelf:'flex-start',borderWidth:1,borderColor:'#444',paddingVertical:10,paddingHorizontal:13,marginTop:-12,marginBottom:20},wishlistLinkText:{color:'#ddd',fontSize:9,letterSpacing:1},
- heart:{position:'absolute',top:8,right:8,width:30,height:30,backgroundColor:'#080808dd',alignItems:'center',justifyContent:'center',zIndex:2},heartText:{color:'#fff',fontSize:18},
- clear:{marginBottom:20},clearText:{color:'#aaa',fontSize:9,letterSpacing:1},search:{height:48,borderWidth:1,borderColor:'#333',flexDirection:'row',alignItems:'center',paddingHorizontal:13,marginBottom:14},searchIcon:{color:'#aaa',fontSize:22,marginRight:9},searchInput:{flex:1,color:'#fff',fontSize:10,letterSpacing:1},searchClear:{color:'#aaa',fontSize:8,letterSpacing:1},resultCount:{color:'#666',fontSize:8,letterSpacing:2,marginBottom:18},
- grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:14},card:{width:'47%',marginBottom:12},visual:{height:205,backgroundColor:'#171717',alignItems:'center',justifyContent:'center',marginBottom:12,overflow:'hidden'},productImage:{width:'100%',height:'100%',position:'absolute'},imageShade:{...StyleSheet.absoluteFillObject,backgroundColor:'#00000012'},num:{position:'absolute',top:10,left:9,color:'#eee',fontSize:8,letterSpacing:1},type:{position:'absolute',bottom:10,left:10,color:'#fff',fontSize:8,letterSpacing:2,backgroundColor:'#080808aa',paddingHorizontal:7,paddingVertical:5},
- name:{color:'#fff',fontSize:10,fontWeight:'800',letterSpacing:1,minHeight:27},price:{color:'#aaa',fontSize:12,marginTop:4,marginBottom:10},sizes:{flexDirection:'row',gap:5,marginBottom:10},size:{borderWidth:1,borderColor:'#444',width:29,height:27,alignItems:'center',justifyContent:'center'},active:{backgroundColor:'#fff',borderColor:'#fff'},one:{color:'#aaa',fontSize:9,marginBottom:10,height:27,textAlignVertical:'center'},add:{backgroundColor:'#fff',paddingVertical:12,alignItems:'center'},addText:{color:'#080808',fontSize:9,fontWeight:'900',letterSpacing:1},
- emptyState:{paddingVertical:42,alignItems:'center'},empty:{color:'#fff',fontSize:13,fontWeight:'800',letterSpacing:2},emptyHint:{color:'#888',fontSize:11,marginTop:9,marginBottom:18}
-});
+const s=StyleSheet.create({page:{flex:1},content:{paddingTop:65,paddingHorizontal:16,paddingBottom:115},header:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:22},eyebrow:{fontSize:8,letterSpacing:2},heading:{fontSize:34,fontWeight:'900',letterSpacing:-1,marginTop:7},sub:{fontSize:11,marginTop:6},saved:{width:48,height:48,borderRadius:17,alignItems:'center',justifyContent:'center'},savedText:{fontSize:16},search:{height:50,borderWidth:1,borderRadius:15,flexDirection:'row',alignItems:'center',paddingHorizontal:14},searchIcon:{fontSize:22,marginRight:9},searchInput:{flex:1,fontSize:12},clear:{fontSize:22},filters:{gap:8,paddingVertical:18},filter:{paddingHorizontal:15,paddingVertical:10,borderWidth:1,borderRadius:30},countRow:{flexDirection:'row',justifyContent:'space-between',marginBottom:13},count:{fontSize:8,letterSpacing:1.5},grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:22},card:{width:'48%'},visual:{height:230,borderRadius:16,overflow:'hidden',marginBottom:11},image:{width:'100%',height:'100%'},imageTop:{position:'absolute',top:9,left:9,right:9,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},code:{color:'#fff',fontSize:8,letterSpacing:1.2,backgroundColor:'rgba(0,0,0,0.4)',padding:7,borderRadius:8},heart:{width:35,height:35,borderRadius:13,alignItems:'center',justifyContent:'center'},heartText:{color:'#fff',fontSize:18},category:{position:'absolute',bottom:10,left:10,backgroundColor:'rgba(0,0,0,0.5)',paddingHorizontal:9,paddingVertical:6,borderRadius:8},categoryText:{color:'#fff',fontSize:7,letterSpacing:1.2},name:{fontSize:10,fontWeight:'900',letterSpacing:0.5},price:{fontSize:11,marginTop:5},sizes:{flexDirection:'row',gap:5,marginTop:10,marginBottom:10},size:{width:27,height:25,borderWidth:1,borderRadius:8,alignItems:'center',justifyContent:'center'},one:{fontSize:9,marginTop:13,marginBottom:13,height:22},add:{paddingVertical:12,borderRadius:11,alignItems:'center'},addText:{fontSize:8,fontWeight:'900',letterSpacing:1},empty:{alignItems:'center',paddingVertical:70},emptyTitle:{fontSize:13,fontWeight:'900',letterSpacing:2}});
