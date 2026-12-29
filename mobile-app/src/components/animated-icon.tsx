@@ -1,148 +1,33 @@
-import { Image } from 'expo-image';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
-import Animated, { Easing, Keyframe } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import Animated,{FadeIn,FadeOut,ZoomIn} from 'react-native-reanimated';
 
-const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
-const DURATION = 600;
-
-export function AnimatedSplashOverlay() {
-  const [animate, setAnimate] = useState(false);
-  const [visible, setVisible] = useState(true);
-
-  if (!visible) return null;
-
-  const splashKeyframe = new Keyframe({
-    0: {
-      transform: [{ scale: 1 }],
-      opacity: 1,
-    },
-    20: {
-      opacity: 1,
-    },
-    70: {
-      opacity: 0,
-      easing: Easing.elastic(0.7),
-    },
-    100: {
-      opacity: 0,
-      transform: [{ scale: 1 }],
-      easing: Easing.elastic(0.7),
-    },
-  });
-
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
-
-  return animate ? (
-    <Animated.View
-      entering={splashKeyframe.duration(DURATION).withCallback((finished) => {
-        'worklet';
-        if (finished) {
-          scheduleOnRN(setVisible, false);
-        }
-      })}
-      style={styles.splashOverlay}>
-      {image}
-    </Animated.View>
-  ) : (
-    <View
-      onLayout={() => {
-        SplashScreen.hideAsync().finally(() => {
-          setAnimate(true);
-        });
-      }}
-      style={styles.splashOverlay}>
-      {image}
-    </View>
-  );
+export function AnimatedSplashOverlay(){
+ const [visible,setVisible]=useState(true);
+ useEffect(()=>{
+  SplashScreen.hideAsync().catch(()=>{});
+  const timer=setTimeout(()=>setVisible(false),1250);
+  return ()=>clearTimeout(timer);
+ },[]);
+ if(!visible)return null;
+ return <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(450)} style={styles.overlay}>
+  <Animated.View entering={ZoomIn.duration(650)} style={styles.markWrap}><Text style={styles.mark}>N.</Text></Animated.View>
+  <Animated.View entering={FadeIn.delay(260).duration(500)}><Text style={styles.brand}>NIGRUM STARE</Text><Text style={styles.tagline}>WEAR YOUR EDGE</Text></Animated.View>
+  <View style={styles.bottom}><View style={styles.rule}/><Text style={styles.edition}>INDEPENDENT STREETWEAR  /  2027</Text></View>
+ </Animated.View>;
 }
 
-const keyframe = new Keyframe({
-  0: {
-    transform: [{ scale: INITIAL_SCALE_FACTOR }],
-  },
-  100: {
-    transform: [{ scale: 1 }],
-    easing: Easing.elastic(0.7),
-  },
-});
+export function AnimatedIcon(){return <View style={styles.icon}><Text style={styles.mark}>N.</Text></View>;}
 
-const logoKeyframe = new Keyframe({
-  0: {
-    transform: [{ scale: 1.3 }],
-    opacity: 0,
-  },
-  40: {
-    transform: [{ scale: 1.3 }],
-    opacity: 0,
-    easing: Easing.elastic(0.7),
-  },
-  100: {
-    opacity: 1,
-    transform: [{ scale: 1 }],
-    easing: Easing.elastic(0.7),
-  },
-});
-
-const glowKeyframe = new Keyframe({
-  0: {
-    transform: [{ rotateZ: '0deg' }],
-  },
-  100: {
-    transform: [{ rotateZ: '7200deg' }],
-  },
-});
-
-export function AnimatedIcon() {
-  return (
-    <View style={styles.iconContainer}>
-      <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
-        <Image style={styles.glow} source={require('@/assets/images/logo-glow.png')} />
-      </Animated.View>
-
-      <Animated.View entering={keyframe.duration(DURATION)} style={styles.background} />
-      <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
-        <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
-      </Animated.View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  imageContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  glow: {
-    width: 201,
-    height: 201,
-    position: 'absolute',
-  },
-  iconContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 128,
-    height: 128,
-    zIndex: 100,
-  },
-  image: {
-    width: 76,
-    height: 71,
-  },
-  background: {
-    borderRadius: 40,
-    experimental_backgroundImage: `linear-gradient(180deg, #3C9FFE, #0274DF)`,
-    width: 128,
-    height: 128,
-    position: 'absolute',
-  },
-  splashOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: '#208AEF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000,
-  },
+const styles=StyleSheet.create({
+ overlay:{...StyleSheet.absoluteFillObject,zIndex:10000,backgroundColor:'#08090A',alignItems:'center',justifyContent:'center'},
+ markWrap:{width:112,height:112,borderWidth:1,borderColor:'rgba(255,255,255,0.24)',borderRadius:34,alignItems:'center',justifyContent:'center',marginBottom:25},
+ mark:{color:'#F7F7F5',fontSize:64,fontWeight:'900',letterSpacing:-5},
+ brand:{color:'#F7F7F5',fontSize:15,fontWeight:'900',letterSpacing:4,textAlign:'center'},
+ tagline:{color:'#92979C',fontSize:8,letterSpacing:4,textAlign:'center',marginTop:9},
+ bottom:{position:'absolute',bottom:48,alignItems:'center'},
+ rule:{width:38,height:1,backgroundColor:'rgba(255,255,255,0.35)',marginBottom:12},
+ edition:{color:'#777D82',fontSize:7,letterSpacing:2},
+ icon:{width:72,height:72,borderRadius:24,backgroundColor:'#08090A',alignItems:'center',justifyContent:'center'},
 });
