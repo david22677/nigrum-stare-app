@@ -1,4 +1,4 @@
-import { json, verifyAndMarkPaid } from '../../lib/paystack';
+import { json, verifyAndMarkPaid } from '../../lib/paystack.js';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
