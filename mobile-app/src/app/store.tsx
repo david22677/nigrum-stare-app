@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useCart } from '@/context/cart-context';
@@ -12,7 +12,7 @@ const filters=['ALL','T-SHIRT','HOODIE','SET','PANTS','SHIRT','KAFTAN','ACCESSOR
 const sizes=['S','M','L','XL'];
 export default function StoreScreen(){
  const router=useRouter();const {category}=useLocalSearchParams<{category?:string}>();const {colors}=useAppearance();
- const [selected,setSelected]=useState<Record<string,string>>({});const [query,setQuery]=useState('');const [activeFilter,setActiveFilter]=useState(category||'ALL');
+ const [selected,setSelected]=useState<Record<string,string>>({});const [query,setQuery]=useState('');const [activeFilter,setActiveFilter]=useState(category||'ALL');useEffect(()=>{setActiveFilter(category||'ALL')},[category]);
  const {addItem}=useCart();const {favourites,toggleFavourite,isFavourite}=useWishlist();
  const filtered=useMemo(()=>products.filter(p=>(activeFilter==='ALL'||p.type===activeFilter)&&(p.name+' '+p.type).toLowerCase().includes(query.trim().toLowerCase())),[activeFilter,query]);
  return <View style={[s.page,{backgroundColor:colors.background}]}>
