@@ -8,12 +8,12 @@ export default function HomeScreen(){
  const router=useRouter();
  const {colors}=useAppearance();
  const {height:windowHeight}=useWindowDimensions();
- const hero=products[3];
+ const heroImage=require('../../assets/brand/nigrum-home-hero.png');
  return <View style={[s.page,{backgroundColor:colors.background}]}>
   <StatusBar barStyle="light-content"/>
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
    <Animated.View entering={FadeInDown.duration(650)} style={[s.hero,{height:windowHeight}]}>
-    <Image source={hero.image} style={s.heroImage} resizeMode="cover"/>
+    <Image source={heroImage} style={s.heroImage} resizeMode="cover"/>
     <View style={s.heroShade}/>
     <Animated.View entering={FadeIn.duration(500)} style={s.top}>
      <Image source={require('../../assets/brand/nigrum-logo.png')} style={s.logo} resizeMode="contain"/>
