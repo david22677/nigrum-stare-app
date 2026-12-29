@@ -15,7 +15,7 @@ export default function ProfileScreen(){
   <Text style={[s.section,{color:colors.muted}]}>YOUR ACCOUNT</Text>
   {links.map((item,i)=><Animated.View key={item.label} entering={FadeInDown.delay(i*60).duration(400)}><TouchableOpacity onPress={item.action} style={[s.link,{borderBottomColor:colors.line}]}><View><Text style={[s.linkText,{color:colors.text}]}>{item.label}</Text><Text style={[s.linkDetail,{color:colors.muted}]}>{item.detail}</Text></View><Text style={[s.arrow,{color:colors.muted}]}>↗</Text></TouchableOpacity></Animated.View>)}
   <Text style={[s.section,{color:colors.muted}]}>PERSONALISE YOUR EXPERIENCE</Text>
-  <TouchableOpacity onPress={toggleAppearance} activeOpacity={0.85}><GlassSurface style={s.themeCard} interactive><View><Text style={[s.linkText,{color:colors.text}]}>INTERFACE APPEARANCE</Text><Text style={[s.linkDetail,{color:colors.muted}]}>Switch between Obsidian and Field.</Text></View><View style={[s.themeChip,{backgroundColor:colors.accent}]}><Text style={[s.themeChipText,{color:colors.accentText}]}>{appearance==='mono'?'OBSIDIAN':'FIELD'} ↗</Text></View></GlassSurface></TouchableOpacity>
+  <TouchableOpacity onPress={toggleAppearance} activeOpacity={0.85}><GlassSurface style={s.themeCard} interactive><View><Text style={[s.linkText,{color:colors.text}]}>INTERFACE APPEARANCE</Text><Text style={[s.linkDetail,{color:colors.muted}]}>Switch between Forest and Obsidian.</Text></View><View style={[s.themeChip,{backgroundColor:colors.accent}]}><Text style={[s.themeChipText,{color:colors.accentText}]}>{appearance==='mono'?'OBSIDIAN':'FOREST'} ↗</Text></View></GlassSurface></TouchableOpacity>
   <Text style={[s.footer,{color:colors.muted}]}>NIGRUM STARE  ·  WEAR YOUR EDGE</Text>
  </ScrollView></View>;
 }
