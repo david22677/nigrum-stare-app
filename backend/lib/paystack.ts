@@ -59,11 +59,11 @@ export function supabaseHeaders() {
 
 export function supabaseUrl(path: string) {
   const configured = new URL(env('SUPABASE_URL').trim());
-  const basePath = configured.pathname.replace(/\\/+$/, '');
+  const basePath = configured.pathname.replace(/\/+$/, '');
   if (basePath && basePath !== '/rest/v1') {
     throw new Error('SUPABASE_URL must be the Supabase project URL, not a table or API endpoint.');
   }
-  const cleanPath = path.replace(/^\\/+/, '');
+  const cleanPath = path.replace(/^\/+/, '');
   return `${configured.origin}/rest/v1/${cleanPath}`;
 }
 
@@ -75,7 +75,7 @@ export function validateCustomer(value: any): Customer | null {
     if (typeof value[key] !== 'string' || !value[key].trim() || value[key].length > 300) return null;
     customer[key] = value[key].trim();
   }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customer.email)) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) return null;
   return customer;
 }
 
