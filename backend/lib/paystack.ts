@@ -1,14 +1,14 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 export const PRODUCTS: Record<string, { name: string; price: number }> = {
-  ns01: { name: 'SIGNATURE T-SHIRT', price: 195600 },
-  ns02: { name: 'CLASSIC HOODIE', price: 307400 },
-  ns03: { name: 'SWEATSHIRT & SHORTS SET', price: 272500 },
-  ns04: { name: 'HEAVYWEIGHT HOODIE', price: 328400 },
-  ns05: { name: 'ITALIAN PANTS', price: 223600 },
-  ns06: { name: 'ESSENTIAL SHIRT', price: 174700 },
-  ns07: { name: 'MODERN KAFTAN', price: 251500 },
-  ns08: { name: 'TRUCKER CAP', price: 97800 },
+  ns01: { name: 'SIGNATURE T-SHIRT', price: 195000 },
+  ns02: { name: 'CLASSIC HOODIE', price: 307000 },
+  ns03: { name: 'SWEATSHIRT & SHORTS SET', price: 272000 },
+  ns04: { name: 'HEAVYWEIGHT HOODIE', price: 328000 },
+  ns05: { name: 'ITALIAN PANTS', price: 223000 },
+  ns06: { name: 'ESSENTIAL SHIRT', price: 174000 },
+  ns07: { name: 'MODERN KAFTAN', price: 251000 },
+  ns08: { name: 'TRUCKER CAP', price: 98000 },
 };
 
 export type OrderItem = { id: string; size: string; quantity: number };
@@ -59,11 +59,11 @@ export function supabaseHeaders() {
 
 export function supabaseUrl(path: string) {
   const configured = new URL(env('SUPABASE_URL').trim());
-  const basePath = configured.pathname.replace(/\/+$/, '');
+  const basePath = configured.pathname.replace(/\\/+$/, '');
   if (basePath && basePath !== '/rest/v1') {
     throw new Error('SUPABASE_URL must be the Supabase project URL, not a table or API endpoint.');
   }
-  const cleanPath = path.replace(/^\/+/, '');
+  const cleanPath = path.replace(/^\\/+/, '');
   return `${configured.origin}/rest/v1/${cleanPath}`;
 }
 
@@ -75,24 +75,24 @@ export function validateCustomer(value: any): Customer | null {
     if (typeof value[key] !== 'string' || !value[key].trim() || value[key].length > 300) return null;
     customer[key] = value[key].trim();
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) return null;
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customer.email)) return null;
   return customer;
 }
 
 export function calculateOrder(items: any): { items: Array<OrderItem & { name: string; unitPrice: number }>; amountKobo: number } | null {
   if (!Array.isArray(items) || items.length < 1 || items.length > 30) return null;
   const normalized: Array<OrderItem & { name: string; unitPrice: number }> = [];
-  let total = 0;
+  let totalNaira = 0;
   for (const item of items) {
     if (!item || typeof item.id !== 'string' || !PRODUCTS[item.id]) return null;
     if (typeof item.size !== 'string' || !/^(XS|S|M|L|XL|XXL|OVERSIZED|ONE SIZE)$/i.test(item.size)) return null;
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10) return null;
     const product = PRODUCTS[item.id];
-    total += product.price * item.quantity;
+    totalNaira += product.price * item.quantity;
     normalized.push({ id: item.id, size: item.size.toUpperCase(), quantity: item.quantity, name: product.name, unitPrice: product.price });
   }
-  const amountKobo = Math.round(total * 100);
-  if (amountKobo < 200) return null;
+  const amountKobo = totalNaira * 100;
+  if (!Number.isSafeInteger(amountKobo) || amountKobo < 200) return null;
   return { items: normalized, amountKobo };
 }
 
