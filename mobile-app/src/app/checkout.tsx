@@ -30,7 +30,7 @@ export default function CheckoutScreen() {
   if (!items.length) { Alert.alert('Your bag is empty','Add a piece before checking out.'); return; }
   if (missing.length) { Alert.alert('Complete your details','Please fill in all contact and delivery fields.'); return; }
   const email = form.email.trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { Alert.alert('Check your email','Enter a valid email address.'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { Alert.alert('Check your email','Enter a valid email address.'); return; }
 
   setProcessing(true);
   try {
