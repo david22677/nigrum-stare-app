@@ -1,4 +1,4 @@
-import { json, validPaystackSignature, verifyAndMarkPaid } from '../../lib/paystack';
+import { json, validPaystackSignature, verifyAndMarkPaid } from '../../lib/paystack.js';
 
 export const config = { api: { bodyParser: false } };
 
