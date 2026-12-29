@@ -45,7 +45,7 @@ export default async function handler(req: any, res: any) {
         authorizationUrl: transaction.authorization_url,
         reference: transaction.reference,
         amount: calculated.amountKobo,
-        currency: 'USD',
+        currency: 'NGN',
       });
     } catch (error) {
       await fetch(supabaseUrl(`orders?reference=eq.${encodeURIComponent(reference)}`), {
