@@ -7,7 +7,6 @@ import { useAppearance } from '@/context/appearance-context';
 import { products } from '@/data/products';
 const sizes=['S','M','L','XL'];
 const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
-const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
 export default function ProductDetailScreen(){
  const {id}=useLocalSearchParams<{id:string}>();const router=useRouter();const {colors}=useAppearance();const product=products.find(p=>p.id===id);
  const [size,setSize]=useState('M');const {addItem}=useCart();const {toggleFavourite,isFavourite}=useWishlist();
