@@ -1,4 +1,4 @@
-import { cors, env, json, supabaseHeaders, supabaseUrl } from '../lib/paystack.js';
+import { cors, env, json, supabaseHeaders, supabaseUrl } from '../../lib/paystack.js';
 
 export default async function handler(req: any, res: any) {
   if (cors(req, res)) return;
