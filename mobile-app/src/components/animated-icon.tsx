@@ -21,13 +21,13 @@ export function AnimatedSplashOverlay(){
 export function AnimatedIcon(){return <View style={styles.icon}><Text style={styles.mark}>N.</Text></View>;}
 
 const styles=StyleSheet.create({
- overlay:{...StyleSheet.absoluteFillObject,zIndex:10000,backgroundColor:'#101B14',alignItems:'center',justifyContent:'center'},
- markWrap:{width:112,height:112,borderWidth:1,borderColor:'rgba(255,255,255,0.24)',borderRadius:34,alignItems:'center',justifyContent:'center',marginBottom:25},
- mark:{color:'#F7F7F5',fontSize:64,fontWeight:'900',letterSpacing:-5},
- brand:{color:'#F7F7F5',fontSize:15,fontWeight:'900',letterSpacing:4,textAlign:'center'},
- tagline:{color:'#92979C',fontSize:8,letterSpacing:4,textAlign:'center',marginTop:9},
+ overlay:{...StyleSheet.absoluteFillObject,zIndex:10000,backgroundColor:'#10251C',alignItems:'center',justifyContent:'center'},
+ markWrap:{width:112,height:112,borderWidth:1,borderColor:'rgba(255,255,255,0.28)',borderRadius:34,alignItems:'center',justifyContent:'center',marginBottom:25},
+ mark:{color:'#FFFFFF',fontSize:64,fontWeight:'900',letterSpacing:-5},
+ brand:{color:'#FFFFFF',fontSize:15,fontWeight:'900',letterSpacing:4,textAlign:'center'},
+ tagline:{color:'#E0E9E2',fontSize:8,letterSpacing:4,textAlign:'center',marginTop:9},
  bottom:{position:'absolute',bottom:48,alignItems:'center'},
- rule:{width:38,height:1,backgroundColor:'rgba(255,255,255,0.35)',marginBottom:12},
- edition:{color:'#777D82',fontSize:7,letterSpacing:2},
- icon:{width:72,height:72,borderRadius:24,backgroundColor:'#101B14',alignItems:'center',justifyContent:'center'},
+ rule:{width:38,height:1,backgroundColor:'rgba(255,255,255,0.5)',marginBottom:12},
+ edition:{color:'#D1DDD3',fontSize:7,letterSpacing:2},
+ icon:{width:72,height:72,borderRadius:24,backgroundColor:'#10251C',alignItems:'center',justifyContent:'center'},
 });
