@@ -3,8 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type Appearance = 'mono' | 'field';
 const palettes = {
- mono: { background:'#08090A', surface:'#141619', elevated:'#1D2125', glass:'rgba(255,255,255,0.075)', text:'#FFFFFF', muted:'#D1D4D1', line:'rgba(255,255,255,0.13)', accent:'#F4F4F0', accentText:'#090A0B', soft:'#24282D' },
- field: { background:'#10251C', surface:'#183328', elevated:'#244737', glass:'rgba(24,58,43,0.78)', text:'#FFFFFF', muted:'#E0E9E2', line:'rgba(238,248,240,0.16)', accent:'#315E49', accentText:'#FFFFFF', soft:'#2C4A39' },
+ mono: { background:'#0B2018', surface:'#10291F', elevated:'#244B3B', glass:'rgba(16,41,31,0.94)', text:'#F1F0E9', muted:'#A7B0A9', line:'rgba(241,240,233,0.12)', accent:'#244B3B', accentText:'#F1F0E9', soft:'#10291F' },
+ field: { background:'#10291F', surface:'#0B2018', elevated:'#244B3B', glass:'rgba(11,32,24,0.96)', text:'#F1F0E9', muted:'#A7B0A9', line:'rgba(241,240,233,0.14)', accent:'#244B3B', accentText:'#F1F0E9', soft:'#0B2018' },
 } as const;
 type Palette = { [K in keyof typeof palettes.mono]: string };
 type AppearanceValue = { appearance: Appearance; colors: Palette; toggleAppearance: () => void };
