@@ -6,6 +6,7 @@ import { useWishlist } from '@/context/wishlist-context';
 import { useAppearance } from '@/context/appearance-context';
 import { products } from '@/data/products';
 const sizes=['S','M','L','XL'];
+const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
 export default function ProductDetailScreen(){
  const {id}=useLocalSearchParams<{id:string}>();const router=useRouter();const {colors}=useAppearance();const product=products.find(p=>p.id===id);
  const [size,setSize]=useState('M');const {addItem}=useCart();const {toggleFavourite,isFavourite}=useWishlist();
@@ -14,7 +15,7 @@ export default function ProductDetailScreen(){
  return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
   <View style={s.top}><TouchableOpacity onPress={()=>router.back()}><Text style={[s.back,{color:colors.text}]}>‹  Back</Text></TouchableOpacity><Text style={[s.code,{color:colors.muted}]}>{product.id.toUpperCase()}</Text></View>
   <View style={s.visual}><Image source={product.image} style={s.image} resizeMode="cover"/><TouchableOpacity onPress={()=>toggleFavourite({id:product.id,name:product.name,price:product.price,type:product.type})} style={s.save}><Text style={[s.saveText,{color:colors.text}]}>{isFavourite(product.id)?'♥':'♡'}</Text></TouchableOpacity></View>
-  <Text style={[s.type,{color:colors.muted}]}>{product.type}</Text><Text style={[s.name,{color:colors.text}]}>{product.name}</Text><Text style={[s.price,{color:colors.text}]}>$ {product.price.toFixed(2)}</Text>
+  <Text style={[s.type,{color:colors.muted}]}>{product.type}</Text><Text style={[s.name,{color:colors.text}]}>{product.name}</Text><Text style={[s.price,{color:colors.text}]}>{formatNaira(product.price)}</Text>
   <Text style={[s.description,{color:colors.muted}]}>{product.description}</Text>
   <View style={s.labelRow}><Text style={[s.label,{color:colors.text}]}>Select size</Text><Text style={[s.sizeNote,{color:colors.muted}]}>{oneSize?'ONE SIZE':'SIZE GUIDE'}</Text></View>
   {oneSize?<Text style={[s.one,{color:colors.text,borderBottomColor:colors.line}]}>One size</Text>:<View style={s.sizes}>{sizes.map(item=><TouchableOpacity key={item} onPress={()=>setSize(item)} style={[s.size,{borderBottomColor:size===item?colors.text:'transparent'}]}><Text style={{color:size===item?colors.text:colors.muted,fontSize:12}}>{item}</Text></TouchableOpacity>)}</View>}
