@@ -23,6 +23,25 @@ export function env(name: string): string {
   return value;
 }
 
+export function cors(req: any, res: any): boolean {
+  const origin = req.headers?.origin;
+  const allowed = [
+    'https://nigrum-stare-store.vercel.app',
+    'https://nigrum-stare-store-nigrum-stare-app.vercel.app',
+    'https://nigrum-stare-store-git-main-nigrum-stare-app.vercel.app',
+  ];
+  if (origin && allowed.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Max-Age', '86400');
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return true;
+  }
+  return false;
+}
+
 export function json(res: any, status: number, body: unknown) {
   res.status(status).setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(body));
