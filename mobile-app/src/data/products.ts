@@ -8,7 +8,7 @@ export type Product = {
 };
 
 export const products: Product[] = [
- { id:'ns01', name:'SIGNATURE T-SHIRT', price:272500600, type:'T-SHIRT', description:'A carefully considered essential, defined by its silhouette, material and precise finish.', image:require('../../assets/products/ns01-signature-tshirt.jpg') },
+ { id:'ns01', name:'SIGNATURE T-SHIRT', price:195600, type:'T-SHIRT', description:'A carefully considered essential, defined by its silhouette, material and precise finish.', image:require('../../assets/products/ns01-signature-tshirt.jpg') },
  { id:'ns02', name:'CLASSIC HOODIE', price:307400, type:'HOODIE', description:'A thoughtfully developed layer, balancing considered structure, comfort and a precise finish.', image:require('../../assets/products/ns02-classic-hoodie.jpg') },
  { id:'ns03', name:'SWEATSHIRT & SHORTS SET', price:272500, type:'SET', description:'A coordinated two-piece composition, refined in proportion, comfort and finish.', image:require('../../assets/products/ns03-sweatshirt-shorts-set.jpg') },
  { id:'ns04', name:'HEAVYWEIGHT HOODIE', price:328400, type:'HOODIE', description:'A substantial form, carefully developed through proportion, material and construction.', image:require('../../assets/products/ns04-heavyweight-hoodie.jpg') },
