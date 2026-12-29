@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated,{FadeInDown} from 'react-native-reanimated';
 import { useCart } from '@/context/cart-context';
@@ -11,15 +11,18 @@ const filters=['ALL','T-SHIRT','HOODIE','SET','PANTS','SHIRT','KAFTAN','ACCESSOR
 const sizes=['S','M','L','XL'];
 export default function StoreScreen(){
  const router=useRouter();const {category}=useLocalSearchParams<{category?:string}>();const {colors}=useAppearance();
- const [selected,setSelected]=useState<Record<string,string>>({});const [query,setQuery]=useState('');const [activeFilter,setActiveFilter]=useState(category||'ALL');
- useEffect(()=>{setActiveFilter(category||'ALL')},[category]);
+ const [selected,setSelected]=useState<Record<string,string>>({});const [query,setQuery]=useState('');
+ const routeFilter=category||'ALL';
+ const [filterState,setFilterState]=useState({routeFilter,activeFilter:routeFilter});
+ const activeFilter=filterState.routeFilter===routeFilter?filterState.activeFilter:routeFilter;
+ const chooseFilter=(value:string)=>setFilterState({routeFilter,activeFilter:value});
  const {addItem}=useCart();const {favourites,toggleFavourite,isFavourite}=useWishlist();
  const filtered=useMemo(()=>products.filter(p=>(activeFilter==='ALL'||p.type===activeFilter)&&(p.name+' '+p.type).toLowerCase().includes(query.trim().toLowerCase())),[activeFilter,query]);
  return <View style={[s.page,{backgroundColor:colors.background}]}>
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
    <View style={s.header}><View><Text style={[s.eyebrow,{color:colors.muted}]}>NIGRUM STARE / COLLECTION</Text><Text style={[s.heading,{color:colors.text}]}>Discover</Text></View><TouchableOpacity onPress={()=>router.push('/wishlist')}><Text style={[s.saved,{color:colors.text}]}>♡  {favourites.length}</Text></TouchableOpacity></View>
    <View style={[s.search,{borderBottomColor:colors.line}]}><Text style={[s.searchIcon,{color:colors.muted}]}>⌕</Text><TextInput value={query} onChangeText={setQuery} placeholder="Search pieces" placeholderTextColor={colors.muted} style={[s.searchInput,{color:colors.text}]} autoCapitalize="none" returnKeyType="search"/>{query.length>0&&<TouchableOpacity onPress={()=>setQuery('')}><Text style={[s.clear,{color:colors.muted}]}>×</Text></TouchableOpacity>}</View>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{filters.map(item=><TouchableOpacity key={item} onPress={()=>setActiveFilter(item)} style={[s.filter,{borderBottomColor:activeFilter===item?colors.text:'transparent'}]}><Text style={{color:activeFilter===item?colors.text:colors.muted,fontSize:9,letterSpacing:0.8}}>{item==='ALL'?'ALL PIECES':item}</Text></TouchableOpacity>)}</ScrollView>
+   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{filters.map(item=><TouchableOpacity key={item} onPress={()=>chooseFilter(item)} style={[s.filter,{borderBottomColor:activeFilter===item?colors.text:'transparent'}]}><Text style={{color:activeFilter===item?colors.text:colors.muted,fontSize:9,letterSpacing:0.8}}>{item==='ALL'?'ALL PIECES':item}</Text></TouchableOpacity>)}</ScrollView>
    <Text style={[s.count,{color:colors.muted}]}>{filtered.length} PIECES</Text>
    <View style={s.grid}>{filtered.map((p,i)=><Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i*35,210)).duration(300)} style={s.card}>
     <View style={s.visual}><TouchableOpacity activeOpacity={0.9} onPress={()=>router.push({pathname:'/product/[id]',params:{id:p.id}})}><Image source={p.image} style={s.image} resizeMode="cover"/></TouchableOpacity><TouchableOpacity onPress={()=>toggleFavourite({id:p.id,name:p.name,price:p.price,type:p.type})} style={s.heart}><Text style={{color:colors.text,fontSize:20}}>{isFavourite(p.id)?'♥':'♡'}</Text></TouchableOpacity></View>
