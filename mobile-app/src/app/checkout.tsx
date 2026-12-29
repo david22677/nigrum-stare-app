@@ -25,7 +25,8 @@ export default function CheckoutScreen() {
   const missing = fields.filter(([key])=>!form[key]?.trim());
   if (!items.length) { Alert.alert('Your bag is empty','Add a piece before checking out.'); return; }
   if (missing.length) { Alert.alert('Complete your details','Please fill in all contact and delivery fields.'); return; }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) { Alert.alert('Check your email','Enter a valid email address.'); return; }
+  const email = form.email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { Alert.alert('Check your email','Enter a valid email address.'); return; }
   setSaved(true);
   Alert.alert('Delivery details saved','Your details are ready. Paystack payment will be activated after the secure server connection and account setup are complete.');
  };
