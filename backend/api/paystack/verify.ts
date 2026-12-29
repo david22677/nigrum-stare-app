@@ -1,6 +1,7 @@
-import { json, verifyAndMarkPaid } from '../../lib/paystack.js';
+import { cors, json, verifyAndMarkPaid } from '../../lib/paystack.js';
 
 export default async function handler(req: any, res: any) {
+  if (cors(req, res)) return;
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   const reference = typeof req.body?.reference === 'string' ? req.body.reference : '';
   if (!/^NS-[A-Za-z0-9-]{10,100}$/.test(reference)) return json(res, 400, { error: 'Invalid payment reference.' });
