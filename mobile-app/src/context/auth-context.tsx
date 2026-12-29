@@ -1,0 +1,91 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const API = 'https://nigrum-stare-payments.vercel.app/api/auth';
+const STORAGE_KEY = '@nigrum_stare_auth';
+type User = { id: string; email: string };
+type Session = { access_token: string; refresh_token: string; expires_at: number; user: User };
+type AuthValue = {
+  user: User | null;
+  loading: boolean;
+  requestCode: (email: string) => Promise<void>;
+  verifyCode: (email: string, token: string) => Promise<void>;
+  signOut: () => Promise<void>;
+};
+const AuthContext = createContext<AuthValue | null>(null);
+
+async function post(path: string, body: Record<string, string>) {
+  const response = await fetch(`${API}/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+
+function toSession(data: any): Session {
+  if (!data.access_token || !data.refresh_token || !data.user?.id || !data.user?.email) {
+    throw new Error('The sign-in response was incomplete. Please try again.');
+  }
+  return {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+    user: data.user,
+  };
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const saved = await AsyncStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const parsed: Session = JSON.parse(saved);
+        if (!parsed.refresh_token || !parsed.user?.email) return;
+        let current = parsed;
+        if (parsed.expires_at < Math.floor(Date.now() / 1000) + 60) {
+          current = toSession(await post('refresh', { refresh_token: parsed.refresh_token }));
+        }
+        if (active) {
+          setSession(current);
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        }
+      } catch {
+        await AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const value = useMemo<AuthValue>(() => ({
+    user: session?.user ?? null,
+    loading,
+    requestCode: async (email) => { await post('request-code', { email: email.trim().toLowerCase() }); },
+    verifyCode: async (email, token) => {
+      const next = toSession(await post('verify-code', { email: email.trim().toLowerCase(), token: token.trim() }));
+      setSession(next);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    },
+    signOut: async () => {
+      setSession(null);
+      await AsyncStorage.removeItem(STORAGE_KEY);
+    },
+  }), [session, loading]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error('useAuth must be inside AuthProvider');
+  return value;
+}
