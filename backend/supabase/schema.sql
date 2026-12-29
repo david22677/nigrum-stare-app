@@ -9,7 +9,7 @@ create table if not exists public.orders (
   customer jsonb not null,
   items jsonb not null,
   amount_cents integer not null check (amount_cents >= 200),
-  currency text not null default 'USD' check (currency = 'USD'),
+  currency text not null default 'NGN' check (currency = 'NGN'),
   status text not null default 'pending'
     check (status in ('pending', 'paid', 'initialization_failed')),
   paystack_reference text,
