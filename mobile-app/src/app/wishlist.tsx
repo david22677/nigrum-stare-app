@@ -1,34 +1,13 @@
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Animated,{FadeInDown} from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useWishlist } from '@/context/wishlist-context';
-
-export default function WishlistScreen() {
- const router = useRouter();
- const { favourites, toggleFavourite } = useWishlist();
- return <ScrollView style={s.page} contentContainerStyle={s.content}>
-  <Text style={s.eyebrow}>YOUR PERSONAL EDIT</Text>
-  <Text style={s.heading}>SAVED PIECES.</Text>
-  <Text style={s.sub}>The pieces you want to come back to.</Text>
-  {favourites.length === 0 ? <View style={s.empty}>
-   <Text style={s.mark}>♡</Text>
-   <Text style={s.emptyTitle}>NOTHING SAVED YET.</Text>
-   <Text style={s.muted}>Save pieces from the Store to keep them here.</Text>
-   <TouchableOpacity style={s.button} onPress={() => router.push('/store')}><Text style={s.buttonText}>EXPLORE THE STORE</Text></TouchableOpacity>
-  </View> : favourites.map(item => <View key={item.id} style={s.item}>
-   <TouchableOpacity style={s.thumb} onPress={() => router.push({pathname:'/product/[id]',params:{id:item.id}})}><Text style={s.thumbMark}>N.</Text><Text style={s.thumbType}>{item.type}</Text></TouchableOpacity>
-   <View style={s.details}>
-    <TouchableOpacity onPress={() => router.push({pathname:'/product/[id]',params:{id:item.id}})}><Text style={s.name}>{item.name}</Text></TouchableOpacity>
-    <Text style={s.price}>$ {item.price.toFixed(2)}</Text>
-    <TouchableOpacity onPress={() => toggleFavourite(item)}><Text style={s.remove}>REMOVE FROM SAVED</Text></TouchableOpacity>
-   </View>
-  </View>)}
- </ScrollView>;
+import { useAppearance } from '@/context/appearance-context';
+import { products } from '@/data/products';
+export default function WishlistScreen(){
+ const router=useRouter();const {favourites,toggleFavourite}=useWishlist();const {colors}=useAppearance();
+ return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}><Text style={[s.eyebrow,{color:colors.muted}]}>YOUR PERSONAL EDIT</Text><Text style={[s.heading,{color:colors.text}]}>SAVED PIECES.</Text><Text style={[s.sub,{color:colors.muted}]}>The pieces worth coming back to.</Text>
+ {favourites.length===0?<View style={s.empty}><Text style={[s.mark,{color:colors.text}]}>♡</Text><Text style={[s.emptyTitle,{color:colors.text}]}>NOTHING SAVED. YET.</Text><Text style={[s.sub,{color:colors.muted}]}>Tap the heart on any piece to keep it here.</Text><TouchableOpacity style={[s.button,{backgroundColor:colors.accent}]} onPress={()=>router.push('/store')}><Text style={[s.buttonText,{color:colors.accentText}]}>DISCOVER THE COLLECTION ↗</Text></TouchableOpacity></View>:<View style={s.grid}>{favourites.map((item,i)=>{const product=products.find(p=>p.id===item.id);return <Animated.View key={item.id} entering={FadeInDown.delay(i*55).duration(400)} style={s.card}><TouchableOpacity onPress={()=>router.push({pathname:'/product/[id]',params:{id:item.id}})}><Image source={product?.image} style={s.image} resizeMode="cover"/></TouchableOpacity><Text style={[s.name,{color:colors.text}]}>{item.name}</Text><Text style={[s.price,{color:colors.muted}]}>$ {item.price.toFixed(2)}</Text><TouchableOpacity onPress={()=>toggleFavourite(item)}><Text style={[s.remove,{color:colors.muted}]}>REMOVE  ×</Text></TouchableOpacity></Animated.View>})}</View>}
+ </ScrollView></View>;
 }
-const s=StyleSheet.create({
- page:{flex:1,backgroundColor:'#080808'},content:{padding:24,paddingTop:65,paddingBottom:40},
- eyebrow:{color:'#777',fontSize:9,letterSpacing:3},heading:{color:'#fff',fontSize:32,fontWeight:'900',marginTop:12},sub:{color:'#999',fontSize:12,marginTop:8,marginBottom:28},
- empty:{alignItems:'center',paddingTop:55},mark:{color:'#fff',fontSize:65,marginBottom:20},emptyTitle:{color:'#fff',fontSize:12,fontWeight:'900',letterSpacing:2},muted:{color:'#888',fontSize:11,marginTop:10,textAlign:'center'},
- button:{backgroundColor:'#fff',padding:16,alignItems:'center',marginTop:25,width:'100%'},buttonText:{color:'#080808',fontSize:10,fontWeight:'900',letterSpacing:1},
- item:{flexDirection:'row',gap:15,paddingVertical:16,borderBottomWidth:1,borderBottomColor:'#333'},thumb:{width:105,height:125,backgroundColor:'#191919',alignItems:'center',justifyContent:'center'},thumbMark:{color:'#eee',fontSize:38,fontWeight:'900'},thumbType:{position:'absolute',bottom:9,color:'#777',fontSize:8,letterSpacing:2},
- details:{flex:1,justifyContent:'center'},name:{color:'#fff',fontSize:11,fontWeight:'900',letterSpacing:1},price:{color:'#bbb',fontSize:12,marginTop:9,marginBottom:14},remove:{color:'#888',fontSize:8,letterSpacing:1}
-});
+const s=StyleSheet.create({page:{flex:1},content:{padding:18,paddingTop:65,paddingBottom:115},eyebrow:{fontSize:8,letterSpacing:2},heading:{fontSize:32,fontWeight:'900',marginTop:9},sub:{fontSize:11,marginTop:8,marginBottom:24},empty:{alignItems:'center',paddingTop:70},mark:{fontSize:60},emptyTitle:{fontSize:12,fontWeight:'900',letterSpacing:1.5,marginTop:20},button:{padding:16,borderRadius:12,alignItems:'center',marginTop:20,width:'100%'},buttonText:{fontSize:9,fontWeight:'900',letterSpacing:1},grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:22},card:{width:'48%'},image:{width:'100%',height:220,borderRadius:15,backgroundColor:'#222'},name:{fontSize:10,fontWeight:'900',marginTop:10},price:{fontSize:11,marginTop:5},remove:{fontSize:8,letterSpacing:1,marginTop:10}});
