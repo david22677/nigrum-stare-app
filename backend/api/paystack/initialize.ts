@@ -15,7 +15,7 @@ export default async function handler(req: any, res: any) {
       customer,
       items: calculated.items,
       amount_cents: calculated.amountCents,
-      currency: 'USD',
+      currency: 'NGN',
       status: 'pending',
     };
     const saved = await fetch(supabaseUrl('orders'), {
@@ -33,7 +33,7 @@ export default async function handler(req: any, res: any) {
         method: 'POST',
         body: JSON.stringify({
           email: customer.email,
-          amount: calculated.amountCents,
+          amount: calculated.amountKobo,
           currency: 'USD',
           reference,
           callback_url: `${env('BACKEND_PUBLIC_URL').replace(/\/$/, '')}/api/paystack/callback`,
@@ -44,7 +44,7 @@ export default async function handler(req: any, res: any) {
       return json(res, 200, {
         authorizationUrl: transaction.authorization_url,
         reference: transaction.reference,
-        amount: calculated.amountCents,
+        amount: calculated.amountKobo,
         currency: 'USD',
       });
     } catch (error) {
