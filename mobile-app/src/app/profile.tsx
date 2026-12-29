@@ -8,7 +8,7 @@ import { useWishlist } from '@/context/wishlist-context';
 
 export default function ProfileScreen(){
  const {colors,appearance,toggleAppearance}=useAppearance();const router=useRouter();const {items}=useCart();const {favourites}=useWishlist();
- const links=[{label:'SAVED PIECES',detail:favourites.length+' saved',action:()=>router.push('/wishlist')},{label:'YOUR BAG',detail:items.reduce((n,x)=>n+x.quantity,0)+' items',action:()=>router.push('/cart')},{label:'HELP & SUPPORT',detail:'We are here to help',action:()=>{}}];
+ const links=[{label:'SAVED PIECES',detail:favourites.length+' saved',action:()=>router.push('/wishlist')},{label:'YOUR BAG',detail:items.reduce((n,x)=>n+x.quantity,0)+' items',action:()=>router.push('/cart')}];
  return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
   <Text style={[s.eyebrow,{color:colors.muted}]}>THE NIGRUM STARE EXPERIENCE</Text><Text style={[s.heading,{color:colors.text}]}>YOUR SPACE.</Text>
   <Animated.View entering={FadeInDown.duration(550)}><GlassSurface style={s.profileCard}><View style={[s.avatar,{backgroundColor:colors.soft}]}><Text style={[s.avatarText,{color:colors.text}]}>N.</Text></View><View style={{flex:1}}><Text style={[s.welcome,{color:colors.text}]}>WELCOME TO THE EDGE.</Text><Text style={[s.sub,{color:colors.muted}]}>Your style. Your selection. Your space.</Text></View><Text style={[s.arrow,{color:colors.muted}]}>↗</Text></GlassSurface></Animated.View>
