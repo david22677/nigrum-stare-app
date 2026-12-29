@@ -35,7 +35,7 @@ export default async function handler(req: any, res: any) {
           amount: calculated.amountCents,
           currency: 'USD',
           reference,
-          callback_url: `${env('BACKEND_PUBLIC_URL').replace(/\\/$/, '')}/api/paystack/callback`,
+          callback_url: `${env('BACKEND_PUBLIC_URL').replace(/\/$/, '')}/api/paystack/callback`,
           channels: ['card'],
           metadata: { order_reference: reference, brand: 'NIGRUM STARE' },
         }),
