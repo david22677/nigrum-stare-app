@@ -1,4 +1,4 @@
-import { cors, env, json } from '../../lib/paystack.js';
+import { cors, env, json, supabaseAuthUrl } from '../../lib/paystack.js';
 
 export default async function handler(req: any, res: any) {
   if (cors(req, res)) return;
@@ -6,7 +6,7 @@ export default async function handler(req: any, res: any) {
   const refresh_token = typeof req.body?.refresh_token === 'string' ? req.body.refresh_token : '';
   if (!refresh_token || refresh_token.length > 4096) return json(res, 400, { error: 'A valid session is required.' });
   try {
-    const response = await fetch(`${env('SUPABASE_URL').replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+    const response = await fetch(supabaseAuthUrl('token?grant_type=refresh_token'), {
       method: 'POST',
       headers: { apikey: env('SUPABASE_ANON_KEY'), 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token }),
