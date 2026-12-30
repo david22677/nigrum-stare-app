@@ -1,4 +1,4 @@
-import { cors, env, json } from '../../lib/paystack.js';
+import { cors, env, json, supabaseAuthUrl } from '../../lib/paystack.js';
 
 export default async function handler(req: any, res: any) {
   if (cors(req, res)) return;
@@ -9,7 +9,7 @@ export default async function handler(req: any, res: any) {
     return json(res, 400, { error: 'Enter the six-digit code sent to your email.' });
   }
   try {
-    const response = await fetch(`${env('SUPABASE_URL').replace(/\/$/, '')}/auth/v1/verify`, {
+    const response = await fetch(supabaseAuthUrl('verify'), {
       method: 'POST',
       headers: { apikey: env('SUPABASE_ANON_KEY'), 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, token, type: 'email' }),
