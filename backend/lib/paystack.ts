@@ -57,6 +57,11 @@ export function supabaseHeaders() {
   };
 }
 
+export function supabaseAuthUrl(path: string) {
+  const configured = new URL(env('SUPABASE_URL').trim());
+  return `${configured.origin}/auth/v1/${path.replace(/^\\/+/, '')}`;
+}
+
 export function supabaseUrl(path: string) {
   const configured = new URL(env('SUPABASE_URL').trim());
   const basePath = configured.pathname.replace(/\/+$/, '');
