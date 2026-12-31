@@ -3,17 +3,13 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { products } from '@/data/products';
 import { useAppearance } from '@/context/appearance-context';
-import { useAuth } from '@/context/auth-context';
 
 const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
-
 
 export default function HomeScreen(){
  const router=useRouter();
  const {colors}=useAppearance();
- const {user,loading}=useAuth();
  const {height:windowHeight}=useWindowDimensions();
- if(loading||!user)return <View style={[s.page,{backgroundColor:colors.background}]}/>;
  const heroImage=require('../../assets/brand/nigrum-home-hero-new.jpeg');
  return <View style={[s.page,{backgroundColor:colors.background}]}>
   <StatusBar barStyle="light-content"/>
