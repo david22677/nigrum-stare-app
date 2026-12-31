@@ -7,7 +7,6 @@ import { useAppearance } from '@/context/appearance-context';
 import { useExperience } from '@/context/experience-context';
 import { AnimatedAction } from '@/components/animated-action';
 import { AnimatedHeart } from '@/components/animated-heart';
-import { AnimatedHeart } from '@/components/animated-heart';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { products } from '@/data/products';
 
