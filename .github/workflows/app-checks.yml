@@ -1,0 +1,39 @@
+name: NIGRUM STARE app checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "mobile-app/**"
+      - ".github/workflows/app-checks.yml"
+  push:
+    branches: [ux-polish]
+    paths:
+      - "mobile-app/**"
+      - ".github/workflows/app-checks.yml"
+
+concurrency:
+  group: nigrum-app-checks-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile-app
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile-app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Export web app
+        run: npm run build
