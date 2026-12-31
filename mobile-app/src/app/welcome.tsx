@@ -1,9 +1,13 @@
 import { Alert, Image, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect } from 'react';
+import { useAuth } from '@/context/auth-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 
 export default function WelcomeScreen(){
  const router=useRouter();
+ const {user,loading}=useAuth();
+ useEffect(()=>{if(!loading&&user)router.replace('/');},[loading,user,router]);
  const heroImage=require('../../assets/brand/nigrum-home-hero-new.jpeg');
  return <View style={s.welcome}>
   <StatusBar barStyle="light-content"/>
@@ -17,7 +21,7 @@ export default function WelcomeScreen(){
    <View style={s.welcomeActions}>
     <TouchableOpacity activeOpacity={0.82} onPress={()=>Alert.alert('Apple sign-in','Apple sign-in will be available after the Apple provider is configured in Supabase.')} style={s.providerButton}><Text style={s.appleMark}></Text><Text style={s.providerText}>Continue with Apple</Text></TouchableOpacity>
     <TouchableOpacity activeOpacity={0.82} onPress={()=>Alert.alert('Google sign-in','Google sign-in will be available after the Google provider is configured in Supabase.')} style={s.providerButton}><Text style={s.googleMark}>G</Text><Text style={s.providerText}>Continue with Google</Text></TouchableOpacity>
-    <TouchableOpacity activeOpacity={0.82} onPress={()=>router.push('/auth')} style={s.emailButton}><Text style={s.emailButtonText}>Continue with email</Text></TouchableOpacity>
+    <TouchableOpacity activeOpacity={0.82} onPress={()=>router.push('/auth')} style={s.emailButton}><Text style={s.emailButtonText}>Email sign in</Text></TouchableOpacity>
    </View>
    <View style={s.legalRow}><Text style={s.legalText}>Privacy policy</Text><Text style={s.legalDot}>·</Text><Text style={s.legalText}>Terms of service</Text></View>
   </Animated.View>
