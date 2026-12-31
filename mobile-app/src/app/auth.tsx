@@ -7,8 +7,9 @@ import { OtpCodeInput } from '@/components/otp-code-input';
 import { AnimatedAction } from '@/components/animated-action';
 
 export default function AuthScreen() {
-  const router=useRouter();const {colors}=useAppearance();const {requestCode,verifyCode}=useAuth();
+  const router=useRouter();const {colors}=useAppearance();const {requestCode,verifyCode,user,loading}=useAuth();
   const [email,setEmail]=useState('');const [code,setCode]=useState('');const [sent,setSent]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [message,setMessage]=useState('');const [resendIn,setResendIn]=useState(0);
+  useEffect(()=>{if(!loading&&user)router.replace('/');},[loading,user,router]);
   useEffect(()=>{if(!sent||resendIn<=0)return;const timer=setInterval(()=>setResendIn(v=>Math.max(0,v-1)),1000);return()=>clearInterval(timer);},[sent,resendIn>0]);
   const send=async()=>{
     const value=email.trim().toLowerCase();
@@ -22,7 +23,7 @@ export default function AuthScreen() {
   const verify=async()=>{
     if(!/^\d{6}$/.test(code.trim())){setError('Enter the six-digit code from your email.');return;}
     setBusy(true);setError('');setMessage('');
-    try{await verifyCode(email,code);setMessage('You are signed in.');router.replace('/');}
+    try{await verifyCode(email,code);setMessage('You are signed in. Opening the store…');}
     catch(e){setError(e instanceof Error?e.message:'That code could not be verified.');}
     finally{setBusy(false);}
   };
