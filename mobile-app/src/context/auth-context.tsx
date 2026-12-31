@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 const API = 'https://nigrum-stare-payments.vercel.app/api';
+const SUPABASE_URL = 'https://kpbltrbajgjhjgncxoix.supabase.co';
 const STORAGE_KEY = '@nigrum_stare_auth';
-type User = { id: string; email: string };
+type User = { id: string; email: string; full_name?: string };
 type Session = { access_token: string; refresh_token: string; expires_at: number; user: User };
 export type CustomerOrder = {
   reference: string;
@@ -19,6 +21,9 @@ type AuthValue = {
   loading: boolean;
   requestCode: (email: string) => Promise<void>;
   verifyCode: (email: string, token: string) => Promise<void>;
+  signInWithGoogle: () => void;
+  completeOAuth: (accessToken: string, refreshToken: string) => Promise<void>;
+  updateProfile: (fullName: string) => Promise<void>;
   fetchOrders: () => Promise<CustomerOrder[]>;
   signOut: () => Promise<void>;
 };
@@ -43,7 +48,7 @@ function toSession(data: any): Session {
     access_token: data.access_token,
     refresh_token: data.refresh_token,
     expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
-    user: data.user,
+    user: { ...data.user, full_name: data.user.full_name || data.user.name || '' },
   };
 }
 
@@ -53,6 +58,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    // Never leave the app trapped on the loading route if browser storage stalls.
+    const fallbackTimer = setTimeout(() => { if (active) setLoading(false); }, 5000);
     (async () => {
       try {
         const saved = await AsyncStorage.getItem(STORAGE_KEY);
@@ -70,10 +77,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         await AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
       } finally {
+        clearTimeout(fallbackTimer);
         if (active) setLoading(false);
       }
     })();
-    return () => { active = false; };
+    return () => { active = false; clearTimeout(fallbackTimer); };
   }, []);
 
   const value = useMemo<AuthValue>(() => ({
@@ -82,6 +90,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     requestCode: async (email) => { await post('request-code', { email: email.trim().toLowerCase() }); },
     verifyCode: async (email, token) => {
       const next = toSession(await post('verify-code', { email: email.trim().toLowerCase(), token: token.trim() }));
+      setSession(next);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    },
+    signInWithGoogle: () => {
+      if (Platform.OS !== 'web' || typeof window === 'undefined') {
+        throw new Error('Google sign-in is currently available in the browser version of NIGRUM STARE.');
+      }
+      const redirectTo = `${window.location.origin}/oauth-callback`;
+      const authorizeUrl = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+      window.location.assign(authorizeUrl);
+    },
+    completeOAuth: async (accessToken, refreshToken) => {
+      const next = toSession(await post('oauth-session', { access_token: accessToken, refresh_token: refreshToken }));
+      setSession(next);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    },
+    updateProfile: async (fullName) => {
+      if (!session) throw new Error('Sign in to update your account.');
+      const result = await post('update-profile', { access_token: session.access_token, full_name: fullName.trim() });
+      const next = { ...session, user: { ...session.user, full_name: result.full_name || fullName.trim() } };
       setSession(next);
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     },
@@ -99,16 +127,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return Array.isArray(data.orders) ? data.orders as CustomerOrder[] : [];
     },
     signOut: async () => {
-      // Clear the app session first so a slow or unavailable auth server
-      // cannot leave the customer stuck in a signed-in state.
       const accessToken = session?.access_token;
       setSession(null);
       await AsyncStorage.removeItem(STORAGE_KEY).catch((error) => {
         console.warn('Could not clear the saved sign-in session:', error);
       });
-
-      // Server-side token revocation is best-effort; local sign-out must
-      // complete even if the network is offline or the token has expired.
       if (accessToken) {
         void fetch(`${API}/auth/sign-out`, {
           method: 'POST',

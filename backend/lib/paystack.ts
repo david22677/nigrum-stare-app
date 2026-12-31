@@ -29,6 +29,8 @@ export function cors(req: any, res: any): boolean {
     'https://nigrum-stare-store.vercel.app',
     'https://nigrum-stare-store-nigrum-stare-app.vercel.app',
     'https://nigrum-stare-store-git-main-nigrum-stare-app.vercel.app',
+    'https://nigrum-stare-store-git-fix-separate-wel-9e16b6-nigrum-stare-app.vercel.app',
+    'https://nigrum-stare-store-1ri8grk0v-nigrum-stare-app.vercel.app',
   ];
   if (origin && allowed.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Vary', 'Origin');
