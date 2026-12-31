@@ -6,6 +6,8 @@ import { useWishlist } from '@/context/wishlist-context';
 import { useAppearance } from '@/context/appearance-context';
 import { useExperience } from '@/context/experience-context';
 import { AnimatedAction } from '@/components/animated-action';
+import { AnimatedHeart } from '@/components/animated-heart';
+import { AnimatedHeart } from '@/components/animated-heart';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { products } from '@/data/products';
 
@@ -39,7 +41,7 @@ export default function StoreScreen(){
    {viewed.length>0&&query.length===0&&activeFilter==='ALL'&&!menuOpen&&<View style={s.recentBlock}><Text style={[s.tiny,{color:colors.muted}]}>RECENTLY VIEWED</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.recentRow}>{viewed.map(p=><TouchableOpacity key={p.id} onPress={()=>openProduct(p.id)} style={s.recentCard}><Image source={p.image} style={s.recentImage} resizeMode="cover"/><Text numberOfLines={1} style={[s.recentName,{color:colors.text}]}>{p.name}</Text></TouchableOpacity>)}</ScrollView></View>}
    {recommended.length>0&&query.length===0&&activeFilter==='ALL'&&!menuOpen&&<Animated.View entering={FadeInDown.duration(240)} style={s.recommend}><Text style={[s.tiny,{color:colors.muted}]}>CONSIDERED FOR YOU</Text><Text style={[s.recommendTitle,{color:colors.text}]}>More in the style you explored</Text><View style={s.recommendRow}>{recommended.map(p=><TouchableOpacity key={p.id} onPress={()=>openProduct(p.id)} style={s.recommendCard}><Image source={p.image} style={s.recommendImage} resizeMode="cover"/><Text numberOfLines={1} style={[s.recommendName,{color:colors.text}]}>{p.name}</Text><Text style={[s.recommendPrice,{color:colors.muted}]}>{formatNaira(p.price)}</Text></TouchableOpacity>)}</View></Animated.View>}
    <View style={s.grid}>{filtered.map((p,i)=><Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i*35,210)).duration(300)} style={s.card}>
-    <View style={s.visual}><TouchableOpacity activeOpacity={0.9} onPress={()=>openProduct(p.id)}><Image source={p.image} style={s.image} resizeMode="cover"/></TouchableOpacity><TouchableOpacity accessibilityLabel={isFavourite(p.id)?'Remove from saved pieces':'Save piece'} onPress={()=>toggleFavourite({id:p.id,name:p.name,price:p.price,type:p.type})} style={s.heart}><Animated.Text entering={FadeIn.duration(120)} style={{color:colors.text,fontSize:20}}>{isFavourite(p.id)?'♥':'♡'}</Animated.Text></TouchableOpacity></View>
+    <View style={s.visual}><TouchableOpacity activeOpacity={0.9} onPress={()=>openProduct(p.id)}><Image source={p.image} style={s.image} resizeMode="cover"/></TouchableOpacity><View style={s.heart}><AnimatedHeart active={isFavourite(p.id)} color={colors.text} onPress={()=>toggleFavourite({id:p.id,name:p.name,price:p.price,type:p.type})}/></View></View>
     <TouchableOpacity onPress={()=>openProduct(p.id)}><Text numberOfLines={1} style={[s.name,{color:colors.text}]}>{p.name}</Text></TouchableOpacity>
     <Text style={[s.price,{color:colors.muted}]}>{formatNaira(p.price)}</Text>
     {p.type!=='ACCESSORY'?<View style={s.sizes}>{sizes.map(z=><TouchableOpacity key={z} onPress={()=>{setSelected(v=>({...v,[p.id]:z}));rememberSize(p.id,z);}} style={[s.size,{borderBottomColor:(selected[p.id]||savedSizes[p.id]||'M')===z?colors.text:'transparent'}]}><Text style={{color:(selected[p.id]||savedSizes[p.id]||'M')===z?colors.text:colors.muted,fontSize:9}}>{z}</Text></TouchableOpacity>)}</View>:<Text style={[s.one,{color:colors.muted}]}>ONE SIZE</Text>}
