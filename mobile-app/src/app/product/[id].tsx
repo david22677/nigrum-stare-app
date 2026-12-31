@@ -8,7 +8,6 @@ import { useAppearance } from '@/context/appearance-context';
 import { useExperience } from '@/context/experience-context';
 import { AnimatedAction } from '@/components/animated-action';
 import { AnimatedHeart } from '@/components/animated-heart';
-import { AnimatedHeart } from '@/components/animated-heart';
 import { products } from '@/data/products';
 const sizes=['S','M','L','XL'];
 const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
