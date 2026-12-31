@@ -20,7 +20,7 @@ export default function AppTabs() {
   headerShown:false,
   tabBarActiveTintColor:colors.text,
   tabBarInactiveTintColor:colors.muted,
-  tabBarStyle:{position:'absolute',left:0,right:0,bottom:0,backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.line,height:78,paddingTop:10,paddingBottom:10,elevation:0,shadowOpacity:0,...(route.name==='index'&&!user?{display:'none' as const}:{})},
+  tabBarStyle:{position:'absolute',left:0,right:0,bottom:0,backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.line,height:78,paddingTop:10,paddingBottom:10,elevation:0,shadowOpacity:0,...(!user?{display:'none' as const}:{})},
   tabBarLabelStyle:{fontSize:10,fontWeight:'500',letterSpacing:0.2,marginTop:3},
   tabBarIcon:({color})=>{const symbol=symbols[route.name as keyof typeof symbols];return symbol?<SymbolView name={symbol} tintColor={color} size={20}/>:null;},
   sceneStyle:{backgroundColor:colors.background},
