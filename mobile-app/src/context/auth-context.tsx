@@ -99,14 +99,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return Array.isArray(data.orders) ? data.orders as CustomerOrder[] : [];
     },
     signOut: async () => {
-      if (session?.access_token) {
-        await fetch(`${API}/auth/sign-out`, {
+      // Clear the app session first so a slow or unavailable auth server
+      // cannot leave the customer stuck in a signed-in state.
+      const accessToken = session?.access_token;
+      setSession(null);
+      await AsyncStorage.removeItem(STORAGE_KEY).catch((error) => {
+        console.warn('Could not clear the saved sign-in session:', error);
+      });
+
+      // Server-side token revocation is best-effort; local sign-out must
+      // complete even if the network is offline or the token has expired.
+      if (accessToken) {
+        void fetch(`${API}/auth/sign-out`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${session.access_token}` },
+          headers: { Authorization: `Bearer ${accessToken}` },
         }).catch(() => undefined);
       }
-      setSession(null);
-      await AsyncStorage.removeItem(STORAGE_KEY);
     },
   }), [session, loading]);
 
