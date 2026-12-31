@@ -22,7 +22,7 @@ export default function AuthScreen() {
   const verify=async()=>{
     if(!/^\d{6}$/.test(code.trim())){setError('Enter the six-digit code from your email.');return;}
     setBusy(true);setError('');setMessage('');
-    try{await verifyCode(email,code);setMessage('You are signed in.');router.replace('/profile');}
+    try{await verifyCode(email,code);setMessage('You are signed in.');router.replace('/');}
     catch(e){setError(e instanceof Error?e.message:'That code could not be verified.');}
     finally{setBusy(false);}
   };
