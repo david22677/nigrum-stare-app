@@ -3,6 +3,8 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { products } from '@/data/products';
 import { useAppearance } from '@/context/appearance-context';
+import { useAuth } from '@/context/auth-context';
+import { useEffect } from 'react';
 
 const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
 
@@ -10,6 +12,9 @@ const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'curr
 export default function HomeScreen(){
  const router=useRouter();
  const {colors}=useAppearance();
+ const {user,loading}=useAuth();
+ useEffect(()=>{if(!loading&&!user)router.replace('/welcome');},[loading,user,router]);
+ if(loading||!user)return <View style={[s.page,{backgroundColor:colors.background}]}/>;
  const {height:windowHeight}=useWindowDimensions();
  const heroImage=require('../../assets/brand/nigrum-home-hero-new.jpeg');
  return <View style={[s.page,{backgroundColor:colors.background}]}>
