@@ -1,5 +1,5 @@
 import { Alert, Image, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -8,7 +8,6 @@ export default function WelcomeScreen(){
  const router=useRouter();
  const {user,loading,signInWithGoogle}=useAuth();
  const [googleBusy,setGoogleBusy]=useState(false);
- useEffect(()=>{if(!loading&&user)router.replace('/');},[loading,user,router]);
  const startGoogle=()=>{
   try{setGoogleBusy(true);signInWithGoogle();}
   catch(error){setGoogleBusy(false);Alert.alert('Google sign-in',error instanceof Error?error.message:'Google sign-in could not start. Please try again.');}
