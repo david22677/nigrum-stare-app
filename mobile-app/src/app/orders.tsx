@@ -45,8 +45,13 @@ export default function OrdersScreen() {
         <View style={s.cardTop}><View style={{flex:1}}><Text style={[s.orderLabel,{color:colors.muted}]}>ORDER REFERENCE</Text><Text style={[s.reference,{color:colors.text}]}>{order.reference}</Text></View><Text style={[s.status,{color:order.status==='paid'?'#7BAA8D':colors.muted}]}>{order.status==='paid'?'PAID':order.status.replace(/_/g,' ').toUpperCase()}</Text></View>
         <Text style={[s.date,{color:colors.muted}]}>{new Date(order.created_at).toLocaleDateString('en-NG',{day:'numeric',month:'long',year:'numeric'})}</Text>
         {(order.items||[]).map((item,i)=><Text key={item.id+'-'+item.size+'-'+i} style={[s.item,{color:colors.text}]}>{item.quantity} × {item.name} · {item.size}</Text>)}
+        <View style={s.track}>
+          <Text style={[s.trackLabel,{color:colors.muted}]}>ORDER PROGRESS</Text>
+          <View style={s.trackRow}>{steps.map((step,i)=><View key={step} style={s.trackStep}><View style={[s.trackDot,{backgroundColor:i<=stage?colors.text:colors.line}]}/><Text style={[s.trackText,{color:i<=stage?colors.text:colors.muted}]}>{step}</Text></View>)}</View>
+          <Text style={[s.trackNote,{color:colors.muted}]}>{stage>=2?'Dispatch progress is reflected in the latest order status.':stage===1?'Payment is confirmed. Dispatch updates will appear here when available.':'Your order is awaiting payment confirmation.'}</Text>
+        </View>
         <View style={[s.totalRow,{borderTopColor:colors.line}]}><Text style={[s.totalLabel,{color:colors.muted}]}>TOTAL</Text><Text style={[s.total,{color:colors.text}]}>{naira(order.amount_cents)}</Text></View>
-      </View>)}
+      </Animated.View>})}
       <Text style={[s.foot,{color:colors.muted}]}>Delivery updates will appear here once dispatch tracking is connected.</Text>
     </ScrollView>
   </View>;
