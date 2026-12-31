@@ -11,10 +11,10 @@ export default function ProfileScreen(){
  const [showSignOutConfirm,setShowSignOutConfirm]=useState(false); 
  const bagCount=items.reduce((n,x)=>n+x.quantity,0);
  const rows=[
-  {label:'Account information',detail:loading?'Checking account…':user?.email??'Not signed in',action:()=>{}},
+  {label:'Account information',detail:loading?'Checking account…':user?.email??'Sign in or create an account',action:()=>router.push('/welcome')},
   {label:'Saved pieces',detail:favourites.length+' saved',action:()=>router.push('/wishlist')},
   {label:'Shopping bag',detail:bagCount+' items',action:()=>router.push('/cart')},
-  {label:'Orders',detail:'Order history and delivery updates',action:()=>router.push('/orders')},
+  {label:'Orders',detail:'Order history and delivery updates',action:()=>user?router.push('/orders'):router.push('/welcome')},
  ];
  const confirmSignOut=()=>setShowSignOutConfirm(true);
  return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
