@@ -1,4 +1,5 @@
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { SymbolView } from 'expo-symbols';
 import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
@@ -15,6 +16,9 @@ export default function AppTabs() {
  const {items}=useCart();
  const {colors}=useAppearance();
  const {user,loading}=useAuth();
+ const router=useRouter();
+ const pathname=usePathname();
+ useEffect(()=>{if(loading)return;if(!user&&pathname!=='/welcome')router.replace('/welcome');else if(user&&pathname==='/welcome')router.replace('/');},[user,loading,pathname,router]);
  const cartCount=items.reduce((sum,item)=>sum+item.quantity,0);
  return <Tabs screenOptions={({route})=>({
   headerShown:false,
