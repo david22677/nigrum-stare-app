@@ -7,6 +7,8 @@ import { useWishlist } from '@/context/wishlist-context';
 import { useAppearance } from '@/context/appearance-context';
 import { useExperience } from '@/context/experience-context';
 import { AnimatedAction } from '@/components/animated-action';
+import { AnimatedHeart } from '@/components/animated-heart';
+import { AnimatedHeart } from '@/components/animated-heart';
 import { products } from '@/data/products';
 const sizes=['S','M','L','XL'];
 const formatNaira = (value:number) => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
@@ -21,7 +23,7 @@ export default function ProductDetailScreen(){
  const add=()=>{addItem({id:product.id,name:product.name,price:product.price,size:oneSize?'ONE SIZE':size});setAdded(true);};
  return <View style={[s.page,{backgroundColor:colors.background}]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
   <View style={s.top}><TouchableOpacity onPress={()=>router.back()}><Text style={[s.back,{color:colors.text}]}>‹  Back</Text></TouchableOpacity><Text style={[s.code,{color:colors.muted}]}>{product.id.toUpperCase()}</Text></View>
-  <View style={s.visual}><Animated.Image entering={FadeIn.duration(320)} source={product.image} style={s.image} resizeMode="cover"/><TouchableOpacity onPress={()=>toggleFavourite({id:product.id,name:product.name,price:product.price,type:product.type})} style={s.save}><Animated.Text entering={FadeIn.duration(120)} style={[s.saveText,{color:colors.text}]}>{isFavourite(product.id)?'♥':'♡'}</Animated.Text></TouchableOpacity></View>
+  <View style={s.visual}><Animated.Image entering={FadeIn.duration(320)} source={product.image} style={s.image} resizeMode="cover"/><View style={s.save}><AnimatedHeart active={isFavourite(product.id)} color={colors.text} onPress={()=>toggleFavourite({id:product.id,name:product.name,price:product.price,type:product.type})} size={23}/></View></View>
   <Animated.View entering={FadeInDown.delay(70).duration(300)}><Text style={[s.type,{color:colors.muted}]}>{product.type}</Text><Text style={[s.name,{color:colors.text}]}>{product.name}</Text><Text style={[s.price,{color:colors.text}]}>{formatNaira(product.price)}</Text>
   <Text style={[s.description,{color:colors.muted}]}>{product.description}</Text>
   <View style={s.labelRow}><Text style={[s.label,{color:colors.text}]}>Select size</Text><Text style={[s.sizeNote,{color:colors.muted}]}>{oneSize?'ONE SIZE':'YOUR LAST SIZE: '+(savedSizes[product.id]||'M')}</Text></View>
