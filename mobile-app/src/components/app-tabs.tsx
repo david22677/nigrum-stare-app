@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
+import { useAuth } from '@/context/auth-context';
 
 const symbols = {
  index:{ios:'house',android:'home',web:'home'},
@@ -13,17 +14,19 @@ const symbols = {
 export default function AppTabs() {
  const {items}=useCart();
  const {colors}=useAppearance();
+ const {user,loading}=useAuth();
  const cartCount=items.reduce((sum,item)=>sum+item.quantity,0);
  return <Tabs screenOptions={({route})=>({
   headerShown:false,
   tabBarActiveTintColor:colors.text,
   tabBarInactiveTintColor:colors.muted,
-  tabBarStyle:{position:'absolute',left:0,right:0,bottom:0,backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.line,height:78,paddingTop:10,paddingBottom:10,elevation:0,shadowOpacity:0,},
+  tabBarStyle:(!loading&&!user||route.name==='welcome')?{display:'none'}:{position:'absolute',left:0,right:0,bottom:0,backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.line,height:78,paddingTop:10,paddingBottom:10,elevation:0,shadowOpacity:0,},
   tabBarLabelStyle:{fontSize:10,fontWeight:'500',letterSpacing:0.2,marginTop:3},
   tabBarIcon:({color})=>{const symbol=symbols[route.name as keyof typeof symbols];return symbol?<SymbolView name={symbol} tintColor={color} size={20}/>:null;},
   sceneStyle:{backgroundColor:colors.background},
   tabBarHideOnKeyboard:true,
  })}>
+  <Tabs.Screen name="welcome" options={{title:'Welcome',href:null,tabBarStyle:{display:'none'}}}/>
   <Tabs.Screen name="index" options={{title:'Home'}}/>
   <Tabs.Screen name="store" options={{title:'Discover'}}/>
   <Tabs.Screen name="categories" options={{title:'Categories'}}/>
