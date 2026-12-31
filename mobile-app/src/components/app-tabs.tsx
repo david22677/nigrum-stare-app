@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router';
+import { Stack, Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
@@ -16,6 +16,7 @@ export default function AppTabs() {
  const {colors}=useAppearance();
  const {user}=useAuth();
  const cartCount=items.reduce((sum,item)=>sum+item.quantity,0);
+ if(!user) return <Stack screenOptions={{headerShown:false}}><Stack.Screen name="index"/><Stack.Screen name="welcome"/><Stack.Screen name="auth"/></Stack>;
  return <Tabs screenOptions={({route})=>({
   headerShown:false,
   tabBarActiveTintColor:colors.text,
