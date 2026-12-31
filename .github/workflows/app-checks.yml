@@ -12,6 +12,10 @@ on:
       - "mobile-app/**"
       - ".github/workflows/app-checks.yml"
 
+concurrency:
+  group: nigrum-app-checks-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mobile-app:
     runs-on: ubuntu-latest
