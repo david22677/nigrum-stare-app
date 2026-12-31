@@ -1,7 +1,9 @@
-import { Tabs } from 'expo-router';
+import { useEffect } from 'react';
+import { Tabs, usePathname, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCart } from '@/context/cart-context';
 import { useAppearance } from '@/context/appearance-context';
+import { useAuth } from '@/context/auth-context';
 
 const symbols = {
  index:{ios:'house',android:'home',web:'home'},
@@ -16,7 +18,18 @@ const hiddenTabRoutes = new Set(['welcome','oauth-callback','auth','orders','che
 export default function AppTabs() {
  const {items}=useCart();
  const {colors}=useAppearance();
+ const {user,loading}=useAuth();
+ const pathname=usePathname();
+ const router=useRouter();
  const cartCount=items.reduce((sum,item)=>sum+item.quantity,0);
+
+ useEffect(()=>{
+  if(loading)return;
+  const isAuthRoute=pathname==='/welcome'||pathname==='/auth'||pathname==='/oauth-callback';
+  if(!user&&!isAuthRoute)router.replace('/welcome');
+  else if(user&&(pathname==='/welcome'||pathname==='/auth'))router.replace('/');
+ },[user,loading,pathname,router]);
+
  return <Tabs screenOptions={({route})=>({
   headerShown:false,
   tabBarActiveTintColor:colors.text,
