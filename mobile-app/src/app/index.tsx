@@ -12,8 +12,8 @@ export default function HomeScreen(){
  const router=useRouter();
  const {colors}=useAppearance();
  const {user,loading}=useAuth();
- if(loading||!user)return <View style={[s.page,{backgroundColor:colors.background}]}/>;
  const {height:windowHeight}=useWindowDimensions();
+ if(loading||!user)return <View style={[s.page,{backgroundColor:colors.background}]}/>;
  const heroImage=require('../../assets/brand/nigrum-home-hero-new.jpeg');
  return <View style={[s.page,{backgroundColor:colors.background}]}>
   <StatusBar barStyle="light-content"/>
