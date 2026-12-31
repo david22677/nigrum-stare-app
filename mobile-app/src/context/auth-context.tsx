@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 const API = 'https://nigrum-stare-payments.vercel.app/api';
+const SUPABASE_URL = 'https://kpbltrbajgjhjgncxoix.supabase.co';
 const STORAGE_KEY = '@nigrum_stare_auth';
 type User = { id: string; email: string };
 type Session = { access_token: string; refresh_token: string; expires_at: number; user: User };
@@ -19,6 +21,8 @@ type AuthValue = {
   loading: boolean;
   requestCode: (email: string) => Promise<void>;
   verifyCode: (email: string, token: string) => Promise<void>;
+  signInWithGoogle: () => void;
+  completeOAuth: (accessToken: string, refreshToken: string) => Promise<void>;
   fetchOrders: () => Promise<CustomerOrder[]>;
   signOut: () => Promise<void>;
 };
@@ -85,6 +89,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(next);
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     },
+    signInWithGoogle: () => {
+      if (Platform.OS !== 'web' || typeof window === 'undefined') {
+        throw new Error('Google sign-in is currently available in the browser version of NIGRUM STARE.');
+      }
+      const redirectTo = `${window.location.origin}/oauth-callback`;
+      const authorizeUrl = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+      window.location.assign(authorizeUrl);
+    },
+    completeOAuth: async (accessToken, refreshToken) => {
+      const next = toSession(await post('oauth-session', { access_token: accessToken, refresh_token: refreshToken }));
+      setSession(next);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    },
     fetchOrders: async () => {
       if (!session) throw new Error('Sign in to view your orders.');
       let current = session;
@@ -99,16 +116,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return Array.isArray(data.orders) ? data.orders as CustomerOrder[] : [];
     },
     signOut: async () => {
-      // Clear the app session first so a slow or unavailable auth server
-      // cannot leave the customer stuck in a signed-in state.
       const accessToken = session?.access_token;
       setSession(null);
       await AsyncStorage.removeItem(STORAGE_KEY).catch((error) => {
         console.warn('Could not clear the saved sign-in session:', error);
       });
-
-      // Server-side token revocation is best-effort; local sign-out must
-      // complete even if the network is offline or the token has expired.
       if (accessToken) {
         void fetch(`${API}/auth/sign-out`, {
           method: 'POST',
