@@ -57,6 +57,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    // Never leave the app trapped on the loading route if browser storage stalls.
+    const fallbackTimer = setTimeout(() => { if (active) setLoading(false); }, 5000);
     (async () => {
       try {
         const saved = await AsyncStorage.getItem(STORAGE_KEY);
@@ -74,10 +76,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         await AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
       } finally {
+        clearTimeout(fallbackTimer);
         if (active) setLoading(false);
       }
     })();
-    return () => { active = false; };
+    return () => { active = false; clearTimeout(fallbackTimer); };
   }, []);
 
   const value = useMemo<AuthValue>(() => ({
