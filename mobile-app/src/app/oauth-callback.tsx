@@ -6,6 +6,8 @@ import { useAuth } from '@/context/auth-context';
 export default function OAuthCallbackScreen() {
   const router = useRouter();
   const { completeOAuth } = useAuth();
+  const completeOAuthRef = useRef(completeOAuth);
+  completeOAuthRef.current = completeOAuth;
   const [message, setMessage] = useState('Completing your Google sign-in…');
   const started = useRef(false);
 
@@ -27,7 +29,7 @@ export default function OAuthCallbackScreen() {
           throw new Error('Google did not return a sign-in session. Please try again.');
         }
         window.history.replaceState({}, document.title, window.location.pathname);
-        await completeOAuth(accessToken, refreshToken);
+        await completeOAuthRef.current(accessToken, refreshToken);
         if (active) router.replace('/');
       } catch (error) {
         if (active) {
@@ -37,7 +39,7 @@ export default function OAuthCallbackScreen() {
       }
     })();
     return () => { active = false; };
-  }, [completeOAuth, router]);
+  }, [router]);
 
   return <View style={s.page}><ActivityIndicator color="#FFFFFF"/><Text style={s.message}>{message}</Text></View>;
 }
