@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth-context';
@@ -7,8 +7,11 @@ export default function OAuthCallbackScreen() {
   const router = useRouter();
   const { completeOAuth } = useAuth();
   const [message, setMessage] = useState('Completing your Google sign-in…');
+  const started = useRef(false);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     let active = true;
     (async () => {
       try {
